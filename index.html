@@ -308,9 +308,7 @@ aside {
 .odd {
   background: #201f19;
 }
-.blank {
-  background: repeating-linear-gradient(-45deg, transparent 0 5px, #29261f 5px 6px);
-}
+
 .numbers {
   position: absolute;
   top: 6px;
@@ -438,7 +436,10 @@ dialog,
   border-bottom: 1px solid var(--line);
   color: var(--meta);
 }
-.tabs .active {
+.tabs > span {
+  flex: 1;
+  text-align: center;
+  line-height: 34px;
   color: var(--amber);
   border-bottom: 2px solid var(--amber);
 }
@@ -852,7 +853,7 @@ dialog button {
   --week-rule: #a69371;
 }
 .twoWeeks .row:not(.head) > :nth-child(7),
-.Year.twoWeeks .head > :nth-child(8) {
+.Fortnight.twoWeeks .head > :nth-child(8) {
   border-right: 3px solid var(--week-rule);
 }
 .row:not(.head):has(+ .row) > * {
@@ -1126,9 +1127,7 @@ fieldset {
 .light .rail {
   background: #ece7da;
 }
-.light .blank {
-  background: repeating-linear-gradient(-45deg, transparent 0 5px, #e9e3d6 5px 6px);
-}
+
 .light .cell.chosen,
 .light button:hover,
 .light button.active {
@@ -1435,7 +1434,7 @@ button.label {
   top: 46px;
 }
 button.label:hover,
-.Month button.label {
+.Week button.label {
   background: var(--busy1, #ad93531c);
 }
 .monthTag:hover,
@@ -1568,6 +1567,88 @@ button.label:hover,
 #downloadReport {
   width: 100%;
 }
+
+/* Continuous month and year boundaries. Dates have identical styling across periods. */
+.label span small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0;
+  color: var(--meta);
+  margin-top: 3px;
+}
+.tiny button.label {
+  padding: 0;
+}
+.tiny .label span small {
+  display: none;
+}
+.tiny .numbers b {
+  font-size: clamp(8px, calc(var(--height) - 2px), 12px);
+}
+.limit {
+  background: var(--paper);
+}
+
+/* Adjacent dates retain interaction, lunar markers and task colors. */
+.cell.adjacent {
+  filter: grayscale(85%);
+  opacity: 0.57;
+}
+.cell.adjacent:is(:hover, :focus-visible, .dropDay) {
+  filter: none;
+  opacity: 1;
+}
+.viewName {
+  color: var(--amber);
+  white-space: nowrap;
+}
+.periodStats {
+  flex-wrap: wrap;
+  column-gap: 10px;
+  row-gap: 0;
+}
+.compactMonth .lane1,
+.narrowMonth .numbers em {
+  display: none;
+}
+.narrowMonth .numbers {
+  left: 2px;
+  right: 2px;
+}
+.narrowMonth .lunar {
+  left: 2px;
+  font-size: 9px;
+}
+@media (max-width: 850px) {
+  #stats .periodStats {
+    display: grid;
+    gap: 0;
+    line-height: 1.3;
+    max-width: none;
+  }
+  #stats .periodStats span {
+    max-width: none;
+    display: block;
+  }
+}
+@media (max-width: 360px) {
+  #stats .periodStats {
+    font-size: 9px;
+  }
+  footer button,
+  #stats [data-act='fit'] {
+    padding-inline: 3px;
+    font-size: 10px;
+  }
+}
+
+/* On phones, wrap each fortnight into two rows using the permanent Monday origin. */
+.Fortnight .weeks .row.pairEnd > * {
+  border-bottom: 3px solid var(--week-rule);
+}
+.Fortnight:not(.twoWeeks) .weeks .row:not(.pairEnd) > * {
+  border-bottom: 1px solid var(--line);
+}
 </style><body data-mode="preview"><main></main><dialog></dialog><script>const previewHolidays={"Vietnam": [{"name": "New Year\u2019s Day \u00b7 T\u1ebft D\u01b0\u01a1ng l\u1ecbch", "solar": "01-01", "shared": true, "short": "New Year"}, {"name": "T\u1ebft \u00b7 Lunar New Year", "lunar": "01-01", "short": "T\u1ebft"}, {"name": "H\u00f9ng Kings\u2019 Commemoration \u00b7 Gi\u1ed7 T\u1ed5 H\u00f9ng V\u01b0\u01a1ng", "lunar": "03-10"}, {"name": "Reunification Day \u00b7 Ng\u00e0y Gi\u1ea3i ph\u00f3ng mi\u1ec1n Nam", "solar": "04-30"}, {"name": "International Workers\u2019 Day", "solar": "05-01"}, {"name": "National Day \u00b7 Qu\u1ed1c kh\u00e1nh", "solar": "09-02"}, {"name": "Vietnamese Culture Day", "solar": "11-24", "from": 2026}], "International": [{"name": "Christmas Day", "solar": "12-25"}, {"name": "Easter Sunday", "easter": true}, {"name": "Black Friday", "weekday": [11, 4, 4], "offset": 1}, {"name": "World Walking Meditation Day", "short": "Walking meditation", "weekday": [11, 6, "last"], "from": 2027}, {"name": "Earth Day", "solar": "04-22"}, {"name": "International Meditation Day \u00b7 informal", "solar": "05-21"}, {"name": "World Meditation Day \u00b7 UN", "solar": "12-21", "from": 2024}, {"name": "Mother\u2019s Day", "weekday": [5, 7, 2]}, {"name": "Father\u2019s Day", "weekday": [6, 7, 3]}], "Vietnam breaks": [{"name": "New Year break \u00b7 public sector", "date": "2026-01-01", "through": "2026-01-04"}, {"name": "T\u1ebft break \u00b7 public sector", "date": "2026-02-14", "through": "2026-02-22"}, {"name": "H\u00f9ng Kings\u2019 break \u00b7 public sector", "date": "2026-04-25", "through": "2026-04-27"}, {"name": "Reunification & Workers\u2019 break \u00b7 public sector", "date": "2026-04-30", "through": "2026-05-03"}, {"name": "National Day break \u00b7 public sector", "date": "2026-08-29", "through": "2026-09-02"}, {"name": "New Year break \u00b7 public sector", "date": "2027-01-01", "through": "2027-01-03"}, {"name": "T\u1ebft break \u00b7 public sector", "date": "2027-02-04", "through": "2027-02-10"}, {"name": "H\u00f9ng Kings\u2019 break \u00b7 public sector", "date": "2027-04-16", "through": "2027-04-18"}, {"name": "Reunification & Workers\u2019 break \u00b7 public sector", "date": "2027-04-30", "through": "2027-05-03"}, {"name": "National Day break \u00b7 public sector", "date": "2027-09-02", "through": "2027-09-05"}]};
 // DOM selectors, escaped text, static icons and the browser theme.
 const $ = (s) => document.querySelector(s),
@@ -1590,7 +1671,6 @@ const paths = {
   moon: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
   edit: 'M4 16L17 3l4 4-13 13-5 1zM14 6l4 4',
   trash: 'M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6',
-  inbox: 'M2 14l4-10h12l4 10v6H2zM2 14h6l2 3h4l2-3h6',
 }
 const icon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`
 // A single public display name follows the owner across devices. The preview stays local.
@@ -1826,11 +1906,10 @@ function lunar(n) {
   return [n - start + 1, Math.abs(m) + (m < 0 ? 'L' : '')]
 }
 let selected = now(),
-  view = 'Year',
+  view = 'Fortnight',
   zoom = 100,
   items = [],
   events = [],
-  inbox = false,
   token = '',
   generation = 0
 const layers = { Lunar: true, 'Day of year': true, Workload: true }
@@ -1894,24 +1973,32 @@ function holidays(n) {
 // Calendar rails, header, date grid and workload indicators.
 function rail(first, rows, cols, start, end, right) {
   let html = '<div class="rail ' + (right ? 'right' : 'left') + '">'
-  const rowMonth = (r) =>
-    month(Math.min(end - 1, Math.max(start, first + r * cols + (right ? cols - 1 : 0))))
+  const rowDate = (r) =>
+    Math.min(end - 1, Math.max(start, first + r * cols + (right ? cols - 1 : 0)))
   for (let r = 0; r < rows;) {
-    const m = rowMonth(r),
+    const n = rowDate(r),
+      y = year(n),
+      m = month(n),
       begin = r++
-    while (r < rows && rowMonth(r) === m) r++
+    while (r < rows && month(rowDate(r)) === m) r++
     html +=
       '<button class="label" data-act="period-' +
       m +
+      '" data-year="' +
+      y +
       '" aria-label="' +
-      (view === 'Year' ? 'Open ' + months[m] : 'Return to year') +
+      (view === 'Fortnight' ? 'Week view · ' + months[m] + ' ' + y : 'Fortnight view · ' + y) +
       '" title="' +
       months[m] +
+      ' ' +
+      y +
       '" style="grid-row:span ' +
       (r - begin) +
       '"><span>' +
       months[m].slice(0, 3) +
-      '</span></button>'
+      '<small>' +
+      y +
+      '</small></span></button>'
   }
   return html + '</div>'
 }
@@ -1953,10 +2040,10 @@ const minZoom = 25,
 function sizeGrid() {
   const grid = $('#grid'),
     sc = $('#scroll')
-  const annual = view === 'Year',
+  const annual = view === 'Fortnight',
     cols = Number(grid.dataset.cols)
   const rails = mobile() ? 60 : 84
-  const base = Math.max(mobile() ? 39 : 49, (sc.clientWidth - rails) / cols)
+  const base = Math.max(annual ? (mobile() ? 39 : 49) : 1, (sc.clientWidth - rails) / cols)
   const extra = Math.max(0, zoom - 100)
   // Make room for the date heading at the first step, then favor vertical growth.
   const width =
@@ -1968,11 +2055,20 @@ function sizeGrid() {
   const room = Math.min(1, Math.max(0, (zoom - 75) / 25))
   const listSpace = (annual ? 28 : 16) * room + extra * 0.22
   const usable = Math.max(160, sc.clientWidth - rails - 2)
-  const height =
+  let height =
     annual && zoom === minZoom
-      ? Math.max(14, Math.floor((sc.clientHeight - 36) / Number(grid.dataset.rows)))
+      ? Math.max(10, Math.floor((sc.clientHeight - 36) / (cols === 14 ? 27 : 54)))
       : Math.round(((annual ? 86 : 116) * zoom) / 100 + listSpace)
-  grid.classList.toggle('tiny', zoom <= 50)
+  // Keep a stable week height when scrolling between 4-, 5- and 6-week months.
+  // Ease out of the fit constraint as the user deliberately zooms into a week.
+  if (!annual && zoom < readingZoom) {
+    const available = sc.clientHeight - $('.head').offsetHeight - 2
+    const cap = Math.max(18, Math.floor(available / 6))
+    height -= Math.ceil(Math.max(0, height - cap) * Math.min(1, (readingZoom - zoom) / 25))
+  }
+  grid.classList.toggle('compactMonth', !annual && height < 85)
+  grid.classList.toggle('narrowMonth', !annual && width < 43)
+  grid.classList.toggle('tiny', zoom <= 50 || height < 46)
   grid.classList.toggle('small', zoom > 50 && zoom < 95)
   grid.classList.toggle('reading', zoom >= readingZoom)
   grid.style.setProperty('--height', height + 'px')
@@ -2032,24 +2128,21 @@ const bucket = (s) =>
   [...events, ...ordered(items)].filter(
     (i) => i.stamp === s || (i.kind === 'event' && s && i.stamp < s && s <= i.until_date),
   )
-// Rebuild only the visible period. Clipping ranges keeps long events inexpensive.
-function render(center = false, remote = false) {
-  const y = year(selected),
-    m = month(selected),
-    annual = view === 'Year'
-  const cols = view === 'Month' || mobile() ? 7 : 14
-  let start = annual ? day(y, 0, 1) : day(y, m, 1)
-  let end = annual ? day(y + 1, 0, 1) : day(y, m + 1, 1)
-  const first = start - dow(start),
-    rows = Math.ceil((end - first) / cols)
-  const grid = $('#grid'),
-    sc = $('#scroll')
-  $('[data-act=jump]').textContent = annual ? y : months[m].slice(0, 3) + ' ' + y
-  grid.className = view + (cols === 14 ? ' twoWeeks' : '')
-  grid.dataset.cols = cols
-  grid.dataset.rows = rows
-  grid.style.setProperty('--cols', cols)
-  grid.style.setProperty('--rows', rows)
+// One permanent Monday origin keeps the 14-day row parity stable across New Year.
+const earliest = day(1970, 0, 1),
+  latest = day(2101, 0, 1),
+  origin = earliest - dow(earliest)
+let browsing = selected,
+  stream,
+  scrollFrame
+const rowStart = (n, cols) => origin + Math.floor((n - origin) / cols) * cols
+function clampWindow(first, rows, cols) {
+  return Math.max(origin, Math.min(first, rowStart(latest - 1, cols) - (rows - 1) * cols))
+}
+function buildRows(first, rows, cols) {
+  const annual = view === 'Fortnight',
+    start = first,
+    end = first + rows * cols
   // Index each visible day once. Notes and finished tasks do not increase workload.
   const byDate = new Map()
   for (const i of [...events, ...ordered(items)]) {
@@ -2060,25 +2153,21 @@ function render(center = false, remote = false) {
       byDate.get(n).push(i)
     }
   }
-  const cap = '<small>MO</small>'
-  let html =
-    '<div class="head row">' +
-    cap +
-    Array.from({ length: cols }, (_, i) => '<small>' + week[i % 7].slice(0, 3) + '</small>').join(
-      '',
-    ) +
-    cap +
-    '</div>'
-  html += '<section class="matrix">' + rail(first, rows, cols, start, end, false) + '<div>'
+  let html = ''
   for (let r = 0; r < rows; r++) {
     const base = first + r * cols
-    html += '<div class="row">'
+    html +=
+      '<div class="row' +
+      (annual && cols === 7 && (base - origin) % 14 === 7 ? ' pairEnd' : '') +
+      '" data-base="' +
+      base +
+      '">'
     for (let j = 0; j < cols; j++) {
       const n = base + j,
         d = dom(n),
         s = iso(n)
-      if (n < start || n >= end || year(n) > 2100 || year(n) < 1970) {
-        html += '<div class="blank"></div>'
+      if (year(n) > 2100 || year(n) < 1970) {
+        html += '<div class="limit"></div>'
         continue
       }
       const [l, lm] = lunar(n),
@@ -2096,13 +2185,14 @@ function render(center = false, remote = false) {
       const cls = [
         'cell',
         month(n) % 2 ? 'odd' : '',
+        outsidePeriod(n) ? 'adjacent' : '',
         phase ? 'moonDay' : '',
         daysOff.length ? 'holiday' : '',
         selected === n ? 'chosen' : '',
         n === now() ? 'today' : '',
         layers.Workload ? 'busy' + Math.min(3, load) : '',
       ].join(' ')
-      html += `<button class="${cls}" data-n="${n}" title="${week[dow(n)]}, ${fmt(n)} · Day ${ordinal(n)} · Lunar ${l}/${lm} · ${load} open ${esc(titles.join(' · '))}">
+      html += `<button class="${cls}" data-n="${n}" title="${week[dow(n)]}, ${fmt(n)} ${year(n)} · Day ${ordinal(n)} · Lunar ${l}/${lm} · ${load} open ${esc(titles.join(' · '))}">
  <div class="numbers"><b>${d}</b><span class="monthTag">${months[month(n)].slice(0, 3)}</span>${layers['Day of year'] ? '<em>' + String(ordinal(n)).padStart(3, '0') + '</em>' : ''}</div>
  <div class="lunar ${phase ? 'phase' : ''}">${symbol}${symbol && layers.Lunar ? ' ' : ''}${layers.Lunar ? (l === 1 ? '1/' + lm : l) : ''}</div>
  <div class="snips">${daysOff.length ? '<div class="holidayName">' + esc(annual ? daysOff[0].short : daysOff[0].name) + '</div>' : ''}${regular
@@ -2116,7 +2206,7 @@ function render(center = false, remote = false) {
    .slice(0, annual ? 1 : 2)
    .map(
      (i, k) =>
-       `<div class="band ${i.stamp === s ? 'begin' : ''} ${i.until_date === s ? 'end' : ''} lane${k}">${i.stamp === s || j === 0 || n === start ? googleMark(i) + esc(i.body) : '─'}</div>`,
+       `<div class="band ${i.stamp === s ? 'begin' : ''} ${i.until_date === s ? 'end' : ''} lane${k}">${i.stamp === s || j === 0 ? googleMark(i) + esc(i.body) : '─'}</div>`,
    )
    .join('')}
  ${entries.length ? '<i>' + (entries.length > 1 ? entries.length : '') + '</i>' : ''}
@@ -2124,36 +2214,189 @@ function render(center = false, remote = false) {
     }
     html += '</div>'
   }
-  html += '</div>' + rail(first, rows, cols, start, end, true) + '</section>'
-  grid.innerHTML = html
+
+  return html
+}
+function outsidePeriod(n) {
+  return year(n) !== year(browsing) || (view === 'Week' && month(n) !== month(browsing))
+}
+// Center the actual bounding weeks, including partial weeks and sticky header.
+function centerMonth(n) {
+  const sc = $('#scroll')
+  const first = $('[data-n="' + day(year(n), month(n), 1) + '"]')
+  const last = $('[data-n="' + day(year(n), month(n) + 1, 0) + '"]')
+  if (!first || !last) return
+  const mid = (first.getBoundingClientRect().top + last.getBoundingClientRect().bottom) / 2
+  sc.scrollTop +=
+    mid -
+    (sc.getBoundingClientRect().top +
+      sc.clientTop +
+      ($('.head').offsetHeight + sc.clientHeight) / 2)
+  sc.scrollLeft = 0
+}
+// Only recalculate totals when the visible period or the saved data changes.
+function showPeriod(n, force = false) {
+  const y = year(n),
+    m = month(n),
+    annual = view === 'Fortnight'
+  const changed = y !== year(browsing) || (!annual && m !== month(browsing))
+  browsing = n
+  if (!force && !changed) return
+  for (const cell of document.querySelectorAll('.weeks .cell'))
+    cell.classList.toggle('adjacent', outsidePeriod(Number(cell.dataset.n)))
+  $('[data-act=jump]').textContent = annual ? y : months[m].slice(0, 3) + ' ' + y
+  const start = day(y, annual ? 0 : m, 1),
+    end = day(y, annual ? 12 : m + 1, 1)
   const count = end - start,
     open = items.filter(
       (i) => i.kind === 'task' && !i.done && parse(i.stamp) >= start && parse(i.stamp) < end,
     ).length
   $('#stats').innerHTML =
-    `<span>${count} days · ${open} open tasks</span>${annual ? btn('fit', zoom === 25 ? 'Expand' : 'Fit year') : ''}${layers.Workload ? '<span class="legend">Load <u class="busy1"></u>1 <u class="busy2"></u>2 <u class="busy3"></u>3+</span>' : ''}`
+    `<span class="periodStats"><span class="viewName">${view} view</span><span>${count} days · ${open} open tasks</span></span>${annual ? btn('fit', zoom === 25 ? 'Expand' : 'Fit year') : ''}${layers.Workload ? '<span class="legend">Load <u class="busy1"></u>1 <u class="busy2"></u>2 <u class="busy3"></u>3+</span>' : ''}`
+}
+// Binary search works with variable heights, including very long reading-mode weeks.
+function viewportAnchor() {
+  const sc = $('#scroll'),
+    box = sc.getBoundingClientRect(),
+    rows = $('.weeks').children
+  const y = box.top + (sc.clientHeight + $('.head').offsetHeight) / 2
+  let lo = 0,
+    hi = rows.length - 1
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (rows[mid].getBoundingClientRect().bottom <= y) lo = mid + 1
+    else hi = mid
+  }
+  const row = rows[lo],
+    x = box.left + sc.clientWidth / 2
+  const width = row.getBoundingClientRect()
+  const j = Math.max(
+    0,
+    Math.min(stream.cols - 1, Math.floor(((x - width.left) * stream.cols) / width.width)),
+  )
+  const n = Math.max(earliest, Math.min(latest - 1, Number(row.dataset.base) + j))
+  return { row, n, top: row.getBoundingClientRect().top }
+}
+function railMarkup(right) {
+  return rail(stream.first, stream.rows, stream.cols, earliest, latest, right)
+}
+// Recycle only the distant end. Preserve the measured pixel offset of the
+// same live row so wrapped text, event spans and touch gestures stay aligned.
+function rollCalendar() {
+  const sc = $('#scroll'),
+    { first, rows, cols } = stream
+  const anchor = viewportAnchor()
+  // Mixed rows can straddle two periods. Keep the requested date while
+  // its column is visible in that row, then follow the viewport.
+  const active = anchor.row.querySelector('[data-n="' + browsing + '"]')
+  const box = active?.getBoundingClientRect(),
+    bounds = sc.getBoundingClientRect()
+  showPeriod(
+    box && box.right > bounds.left + 42 && box.left < bounds.right - 42 ? browsing : anchor.n,
+  )
+  const up = sc.scrollTop < 240,
+    down = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 240
+  if (!up && !down) return
+  const next = clampWindow(
+    Number(anchor.row.dataset.base) - Math.floor(rows / 2) * cols,
+    rows,
+    cols,
+  )
+  const delta = (next - first) / cols
+  if (!delta || (delta < 0 && !up) || (delta > 0 && !down)) return
+  const weeks = $('.weeks')
+  const more = buildRows(delta < 0 ? next : first + rows * cols, Math.abs(delta), cols)
+  for (let i = 0; i < Math.abs(delta); i++)
+    (delta < 0 ? weeks.lastElementChild : weeks.firstElementChild).remove()
+  weeks.insertAdjacentHTML(delta < 0 ? 'afterbegin' : 'beforeend', more)
+  stream.first = next
+  $('.rail.left').outerHTML = railMarkup(false)
+  $('.rail.right').outerHTML = railMarkup(true)
+  if (!CSS.supports('grid-template-rows', 'subgrid')) sizeGrid()
+  sc.scrollTop += anchor.row.getBoundingClientRect().top - anchor.top
+}
+function startCalendarStream() {
+  $('#scroll').addEventListener(
+    'scroll',
+    () => {
+      if (scrollFrame) return
+      scrollFrame = requestAnimationFrame(() => {
+        scrollFrame = 0
+        if ($('.weeks')) rollCalendar()
+      })
+    },
+    { passive: true },
+  )
+}
+// Full rebuilds are reserved for navigation, data updates and layout changes.
+// A passive refresh keeps the viewport, selection and detail draft independent.
+function render(center = false, remote = false, target = selected) {
+  const grid = $('#grid'),
+    sc = $('#scroll')
+  const cols = view === 'Week' || mobile() ? 7 : 14
+  const anchor = !center && stream && $('.weeks') ? viewportAnchor() : null
+  const focus = anchor?.n ?? target
+  const rows = Math.max(
+    view === 'Week' ? 36 : cols === 14 ? 46 : 78,
+    Math.ceil(sc.clientHeight / (view === 'Week' ? 29 : 22)) + 14,
+  )
+  const pivot = view === 'Fortnight' && zoom === minZoom ? day(year(focus), 6, 1) : focus
+  const first =
+    anchor && stream.cols === cols && stream.rows === rows
+      ? stream.first
+      : clampWindow(rowStart(pivot, cols) - Math.floor(rows / 2) * cols, rows, cols)
+  stream = { first, rows, cols }
+  grid.className = view + (cols === 14 ? ' twoWeeks' : '')
+  grid.dataset.cols = cols
+  grid.dataset.rows = rows
+  grid.style.setProperty('--cols', cols)
+  grid.style.setProperty('--rows', rows)
+  const cap = '<small>MO</small>'
+  let html =
+    '<div class="head row">' +
+    cap +
+    Array.from({ length: cols }, (_, i) => '<small>' + week[i % 7].slice(0, 3) + '</small>').join(
+      '',
+    ) +
+    cap +
+    '</div>'
+
+  grid.innerHTML =
+    html +
+    '<section class="matrix">' +
+    railMarkup(false) +
+    '<div class="weeks">' +
+    buildRows(first, rows, cols) +
+    '</div>' +
+    railMarkup(true) +
+    '</section>'
+  showPeriod(focus, true)
   sizeGrid()
   if (!remote) panel()
   else {
     // Leave the live form and caret intact while updating the list above it.
-    const rows = bucket(inbox ? null : iso(selected))
+    const rows = bucket(iso(selected))
     $('.entries').innerHTML =
       '<small>Entries / ' + pad(rows.length) + '</small>' + (list(rows) || '<p>No entries yet.</p>')
-    $('[data-act=inbox]').textContent = 'Inbox · ' + bucket(null).length
     if (modal.open && $('#results')) $('dialog input').oninput()
   }
-  if (center) {
-    const el = $('.chosen')
+
+  const el = grid.querySelector('[data-n="' + focus + '"]')
+  if (anchor) {
+    sc.scrollTop += el.getBoundingClientRect().top - anchor.top
+  } else {
+    if (view === 'Week' && zoom <= 100) return centerMonth(target)
+    const fit = view === 'Fortnight' && zoom === minZoom
+    const ref = fit ? grid.querySelector('[data-n="' + day(year(target), 0, 1) + '"]') : el
     sc.scrollTop =
-      annual || zoom >= readingZoom
-        ? el.offsetTop - Math.max(36, (sc.clientHeight - el.offsetHeight) * 0.4)
-        : 0
-    sc.scrollLeft = el.offsetLeft - sc.clientWidth * 0.5
+      (ref || el).offsetTop -
+      (fit ? 35 : Math.max(36, (sc.clientHeight - el.offsetHeight) * 0.5 + 18))
+    sc.scrollLeft = fit ? 0 : el.offsetLeft + (el.offsetWidth - sc.clientWidth) / 2
   }
 }
 
 ;
-// Day panel, undated inbox, edit dialog, search and persistence.
+// Day panel, edit dialog, search and persistence.
 function list(rows, showDate = false) {
   return rows
     .map(
@@ -2161,7 +2404,7 @@ function list(rows, showDate = false) {
         i,
       ) => `<div class="item">${!showDate && i.stamp && dragAttr(i) ? `<span class="grip" ${dragAttr(i)} title="Hold to move">⠿</span>` : ''}
  ${i.kind === 'task' ? '<input aria-label="Complete task" type="checkbox" data-id="' + i.id + '" ' + (i.done ? 'checked' : '') + '>' : i.kind === 'event' ? '▬' : i.kind === 'google' ? '◆' : '✎'}
- <button data-act="${i.kind === 'google' ? 'event' : 'edit'}-${i.id}" class="${i.done ? 'done' : ''}">${i.kind === 'event' ? '<small>' + esc(i.stamp) + ' → ' + esc(i.until_date) + '</small>' : showDate ? '<small>' + esc(i.stamp || 'Inbox') + '</small>' : ''}${googleMark(i)}${esc(i.body)}</button></div>`,
+ <button data-act="${i.kind === 'google' ? 'event' : 'edit'}-${i.id}" class="${i.done ? 'done' : ''}">${i.kind === 'event' ? '<small>' + esc(i.stamp) + ' → ' + esc(i.until_date) + '</small>' : showDate ? '<small>' + esc(i.stamp || 'Undated') + '</small>' : ''}${googleMark(i)}${esc(i.body)}</button></div>`,
     )
     .join('')
 }
@@ -2175,34 +2418,29 @@ function bindDates(f) {
     if (f.until_date.value < f.stamp.value) f.until_date.value = f.stamp.value
   }
 }
-// Recreate the selected day or inbox and reapply the temporary draft for that date.
+// Recreate the selected day and reapply the temporary draft for that date.
 function panel() {
-  const observed = inbox ? [] : holidays(selected)
+  const observed = holidays(selected)
   const y = year(selected),
     days = day(y + 1, 0, 1) - day(y, 0, 1),
     [l, lm] = lunar(selected),
-    rows = bucket(inbox ? null : iso(selected))
+    rows = bucket(iso(selected))
   $('aside').innerHTML =
-    `<div class="tabs">${btn('day', 'Day plan')}${btn('inbox', 'Inbox · ' + bucket(null).length)}${btn('hide', 'close', 'Close day plan')}</div>
- <div class="detail">${
-   inbox
-     ? '<small>UNDATED</small><h2>Inbox</h2>'
-     : `
+    `<div class="tabs"><span>Day plan</span>${btn('hide', 'close', 'Close day plan')}</div>
+ <div class="detail">
  <small>${week[dow(selected)]}${selected === now() ? ' · Today' : ''}</small>
  <h2>${dom(selected)} ${months[month(selected)]} <span>${y}</span></h2>
  <div class="meta">${icon('moon')} Lunar ${l}/${lm} <span>Day ${ordinal(selected)}/${days}</span></div>
  <div class="phase moonDetail">${moonMark(selected, l).label}</div>
- <progress value="${ordinal(selected)}" max="${days}"></progress>`
- }
+ <progress value="${ordinal(selected)}" max="${days}"></progress>
  ${holidayError ? '<output>Cannot load holidays.json. Check the file and reload.</output>' : ''}
  ${observed.length ? '<section class="observed"><small>Holidays & observances</small>' + observed.map((h) => '<div><small>' + esc(h.group) + '</small> ' + esc(h.name) + '</div>').join('') + '</section>' : ''}
  <div class="entries"><small>Entries / ${pad(rows.length)}</small>${list(rows) || '<p>No entries yet.</p>'}</div>
- <form id="quick"><div class="types"><label><input name="kind" type="radio" value="task" checked>Task</label><label><input name="kind" type="radio" value="note">Note</label>${inbox ? '' : '<label><input name="kind" type="radio" value="event">Event</label>'}</div>
- ${inbox ? '' : '<fieldset hidden disabled>' + eventDates(iso(selected), iso(selected)) + '</fieldset>'}
- <textarea name="body" required maxlength="4000" placeholder="Add a task…"></textarea>${inbox ? '' : googleOption()}<button class="primary">${icon('plus')} Add task</button></form>
+ <form id="quick"><div class="types"><label><input name="kind" type="radio" value="task" checked>Task</label><label><input name="kind" type="radio" value="note">Note</label><label><input name="kind" type="radio" value="event">Event</label></div>
+ <fieldset hidden disabled>${eventDates(iso(selected), iso(selected))}</fieldset>
+ <textarea name="body" required maxlength="4000" placeholder="Add a task…"></textarea>${googleOption()}<button class="primary">${icon('plus')} Add task</button></form>
  </div>
  <details class="guide"><summary>Calendar key</summary><div><b>24</b> Gregorian <em>024</em> Day of year</div><div class="phase">○ New moon &nbsp; ● Full moon<br>◇ Lunar day 15</div><div class="holidayName">◥ Holiday &nbsp; <span>▬ Event</span></div></details>`
-  $('[data-act=' + (inbox ? 'inbox' : 'day') + ']').className = 'active'
   $('#quick').onchange = (e) => {
     const f = e.currentTarget,
       k = f.kind.value
@@ -2211,10 +2449,10 @@ function panel() {
     f.body.placeholder = k === 'event' ? 'Event title…' : 'Add a ' + k + '…'
     f.querySelector('button').innerHTML = icon('plus') + ' Add ' + k
   }
-  const draftKey = inbox ? 'inbox' : iso(selected),
+  const draftKey = iso(selected),
     form = $('#quick')
   const draft = drafts.get(draftKey)
-  if (!inbox) bindDates(form)
+  bindDates(form)
   if (draft && draft.stamp) {
     form.stamp.value = draft.stamp
     form.until_date.value = draft.until_date
@@ -2242,7 +2480,7 @@ function panel() {
     if (f.body.value.trim())
       save(
         {
-          stamp: inbox ? null : f.kind.value === 'event' ? f.stamp.value : iso(selected),
+          stamp: f.kind.value === 'event' ? f.stamp.value : iso(selected),
           until_date: f.kind.value === 'event' ? f.until_date.value : null,
           kind: f.kind.value,
           body: f.body.value.trim(),
@@ -2262,9 +2500,8 @@ function pop(title, html) {
 function go(n, open = false) {
   if (!Number.isFinite(n) || year(n) < 1970 || year(n) > 2100) return
   selected = n
-  inbox = false
   if (open) showDetails(true)
-  render(!open)
+  render(!open || !$('#grid [data-n="' + n + '"]'))
 }
 let saving = false
 // Only redraw after server confirmation. Preserve drafts on conflicts or connection errors.
@@ -2328,7 +2565,7 @@ function edit(i) {
   pop(
     'Edit ' + i.kind,
     `<form id="edit"><textarea name="body" required maxlength="4000">${esc(i.body)}</textarea>
- ${i.kind === 'event' ? eventDates(i.stamp, i.until_date) : `<label>Date · clear to move to inbox<input type="date" name="stamp" min="1970-01-01" max="2100-12-31" value="${esc(i.stamp || '')}"></label>`}
+ ${i.kind === 'event' ? eventDates(i.stamp, i.until_date) : `<label>Date<input required type="date" name="stamp" min="1970-01-01" max="2100-12-31" value="${esc(i.stamp || '')}"></label>`}
  ${googleEditor(i)}<div class="actions">${btn('delete-' + i.id, 'trash', 'Delete entry')}<button class="primary">Save</button></div></form>`,
   )
   $('#edit').dataset.original = JSON.stringify(i)
@@ -2761,7 +2998,7 @@ function zoomFocus(point) {
     bounds = sc.getBoundingClientRect()
   const top = bounds.top + $('.head').offsetHeight + 2
   const mid = { x: bounds.left + sc.clientWidth / 2, y: (top + bounds.bottom) / 2 }
-  const selectedCell = $('.chosen')
+  const selectedCell = $('.chosen') || $('#grid [data-n="' + viewportAnchor().n + '"]')
   const rect = selectedCell.getBoundingClientRect()
   const inset = $('.rail')?.offsetWidth || 0
   const inside =
@@ -2781,7 +3018,7 @@ function zoomFocus(point) {
   let { x, y } = point || mid
   x = Math.min(bounds.right - inset - 10, Math.max(bounds.left + inset + 4, x))
   y = Math.max(top, Math.min(bounds.bottom - 10, y))
-  const cell = document.elementFromPoint(x, y)?.closest('.cell, .blank')
+  const cell = document.elementFromPoint(x, y)?.closest('.cell, .limit')
   if (!cell) return { cell: selectedCell, fx: 0.5, fy: 0, x: mid.x, y: top }
   const box = cell.getBoundingClientRect()
   return { cell, x, y, fx: (x - box.left) / box.width, fy: (y - box.top) / box.height }
@@ -2893,7 +3130,8 @@ function enableCalendarZoom() {
 }
 
 // Navigation, keyboard shortcuts, delegated actions and startup.
-function act(a) {
+let savedFortnightZoom = 100
+function act(a, labelYear = year(browsing)) {
   if (a === 'rename') renameDialog()
   if (a === 'password' && !preview) passwordDialog()
   if (a === 'theme') {
@@ -2903,32 +3141,35 @@ function act(a) {
   }
   if (a === 'fit') {
     zoom = zoom === 25 ? 100 : 25
-    render(true)
+    render(true, false, browsing)
   }
   const [cmd, arg] = a.split('-'),
     id = Number(arg)
   if (a === 'summary') summaryDialog()
   if (cmd === 'period') {
-    if (view === 'Year') {
-      view = 'Month'
-      if (month(selected) !== id) selected = day(year(selected), id, 1)
-      if (zoom < 95) zoom = 100
-    } else view = 'Year'
-    inbox = false
-    render(true)
+    if (view === 'Fortnight') {
+      savedFortnightZoom = zoom
+      view = 'Week'
+      zoom = 100
+    } else {
+      view = 'Fortnight'
+      zoom = savedFortnightZoom
+    }
+    const ref = [selected, browsing].find((n) => year(n) === labelYear && month(n) === id)
+    go(ref ?? day(labelYear, id, 1))
   }
   if (a === 'today') go(now())
   if (a === 'prev' || a === 'next') {
     const k = a === 'next' ? 1 : -1
     {
-      const base = day(year(selected), month(selected) + k * (view === 'Year' ? 12 : 1), 1)
-      go(base + Math.min(dom(selected), dom(day(year(base), month(base) + 1, 0))) - 1)
+      const base = day(year(browsing), month(browsing) + k * (view === 'Fortnight' ? 12 : 1), 1)
+      go(base + Math.min(dom(browsing), dom(day(year(base), month(base) + 1, 0))) - 1)
     }
   }
   if (a === 'jump') {
     pop(
       'Go to date',
-      `<form><input required type="date" min="1970-01-01" max="2100-12-31" value="${iso(selected)}"><button class="primary">Go</button></form>`,
+      `<form><input required type="date" min="1970-01-01" max="2100-12-31" value="${iso(browsing)}"><button class="primary">Go</button></form>`,
     )
     $('dialog form').onsubmit = (e) => {
       e.preventDefault()
@@ -2937,6 +3178,11 @@ function act(a) {
     }
   }
   if (['zoomout', 'zoomin', 'reset'].includes(a)) {
+    if (a === 'reset' && view === 'Week') {
+      zoom = 100
+      render(true, true, browsing)
+      return
+    }
     const next =
       a === 'reset'
         ? 100
@@ -2963,10 +3209,6 @@ function act(a) {
   if (a === 'hide') showDetails(false)
   if (a === 'details') showDetails(true)
   if (a === 'refresh') resumeSync()
-  if (a === 'day' || a === 'inbox') {
-    inbox = a === 'inbox'
-    panel()
-  }
   if (cmd === 'edit') edit(items.find((i) => i.id === id))
   if (cmd === 'delete') deleteEntry(id)
   if (cmd === 'event' && /^https:\/\/(calendar|www)\.google\.com\//.test(events[id].link))
@@ -3016,6 +3258,7 @@ async function run() {
   shell()
   theme(localStorage.timeAnchorTheme === 'light')
   render(true)
+  startCalendarStream()
   enableEntryDrag()
   enableCalendarZoom()
   $('.desk').classList.toggle('collapsed', localStorage.timeAnchorCollapsed === '1')
@@ -3024,10 +3267,13 @@ async function run() {
   // One delegated handler covers regenerated calendar cells and dialog controls.
   document.addEventListener('click', (e) => {
     const tag = e.target.closest('.monthTag')
-    if (tag) return act('period-' + month(Number(tag.closest('.cell').dataset.n)))
+    if (tag) {
+      const n = Number(tag.closest('.cell').dataset.n)
+      return act('period-' + month(n), year(n))
+    }
     const b = e.target.closest('button')
-    if (b?.dataset.n) go(Number(b.dataset.n), true)
-    else if (b?.dataset.act) act(b.dataset.act)
+    if (b?.dataset.n !== undefined) go(Number(b.dataset.n), true)
+    else if (b?.dataset.act) act(b.dataset.act, b.dataset.year ? Number(b.dataset.year) : undefined)
   })
   document.addEventListener('change', (e) => {
     const { layer, id } = e.target.dataset
@@ -3048,11 +3294,22 @@ async function run() {
       search()
     }
   })
-  let width = innerWidth
+  let width = innerWidth,
+    resizeFrame
   window.addEventListener('resize', () => {
-    if (width !== innerWidth || zoom === 25) {
+    // A shorter screen also changes how much room each week may use.
+    if (view === 'Week' && zoom === 100) {
       width = innerWidth
-      render(true)
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => {
+        if (view === 'Week' && zoom === 100 && $('.weeks')) {
+          sizeGrid()
+          centerMonth(browsing)
+        }
+      })
+    } else if (width !== innerWidth || zoom === 25) {
+      width = innerWidth
+      render(false, true)
     }
   })
 }
