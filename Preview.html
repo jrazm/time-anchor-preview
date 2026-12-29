@@ -1,0 +1,3157 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Time Anchor · Local preview</title><style>/* Time Anchor base tokens and controls */
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #151410;
+  --paper: #1c1b16;
+  --line: #39362d;
+  --ink: #e8e0cb;
+  --meta: #afa793;
+  --amber: #e8b45f;
+  --sage: #a2bea7;
+  --red: #df9782;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.45 'Cascadia Mono',
+    Consolas,
+    'Liberation Mono',
+    monospace;
+}
+main {
+  max-width: 2050px;
+  margin: auto;
+  padding: 0 2.7vw;
+}
+button,
+input,
+textarea {
+  color: inherit;
+  background: none;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+button,
+header,
+strong,
+.toolbar,
+.period,
+.views,
+.tools,
+nav,
+.numbers,
+footer,
+footer span,
+.tabs,
+.meta,
+.types,
+.item,
+.actions,
+.top,
+.option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 12px;
+  min-height: 35px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+button:hover {
+  background: #332d22;
+  color: var(--amber);
+  border-color: #807051;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible,
+input:focus,
+textarea:focus {
+  outline: 1px solid var(--amber);
+}
+svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Click the wordmark to edit the public display name. Let long names shrink on phones. */
+header [data-act='rename'] {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+header [data-act='rename'] strong {
+  min-width: 0;
+}
+.brand-text {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.auth .brand-text {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+header [data-act='rename']::after {
+  content: '✎';
+  color: var(--meta);
+}
+header [data-act='rename']:hover::after {
+  color: var(--amber);
+}
+@media (max-width: 490px) {
+  header [data-act='rename']::after {
+    display: none;
+  }
+}
+/* Application header and navigation */
+header {
+  height: 70px;
+  border-bottom: 1px solid var(--line);
+}
+strong {
+  font-size: 21px;
+  letter-spacing: 2.3px;
+  gap: 12px;
+}
+strong svg {
+  color: var(--amber);
+  width: 36px;
+  height: 34px;
+  stroke-width: 2.3;
+}
+.spacer {
+  flex: 1;
+}
+#clock,
+small,
+nav button {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--meta);
+  text-transform: uppercase;
+}
+#clock {
+  margin-left: 15px;
+  padding-left: 22px;
+  border-left: 1px solid #565043;
+}
+[data-act='google'] svg,
+.phase,
+.lunar.phase {
+  color: var(--sage);
+}
+.toolbar,
+.top,
+footer,
+.numbers {
+  justify-content: space-between;
+}
+.toolbar {
+  height: 82px;
+  position: relative;
+}
+[data-act='jump'] {
+  font-size: clamp(17px, 1.65vw, 26px);
+  font-weight: bold;
+  border: none;
+  padding: 0 3px;
+  letter-spacing: -1px;
+}
+.period button:not([data-act='jump'], [data-act='today']),
+.tools button:not([data-act='layers']) {
+  padding: 0 8px;
+}
+[data-act='today'] {
+  margin-left: 6px;
+  color: var(--amber);
+}
+.views,
+.tools {
+  gap: 0;
+}
+.views {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.views button,
+.tools button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.views button {
+  padding: 0 18px;
+}
+.views button:first-child,
+.tools button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.views button:last-child,
+.tools button:nth-child(3) {
+  border-radius: 0 4px 4px 0;
+}
+button.active {
+  color: var(--amber);
+  background: #342b1d;
+  border-color: #84673d;
+  z-index: 1;
+}
+[data-act='reset'] {
+  min-width: 58px;
+}
+.tools [data-act='layers'] {
+  margin-left: 14px;
+  border-radius: 4px;
+}
+nav {
+  gap: 0;
+  margin-bottom: 18px;
+}
+nav button {
+  flex: 1;
+  border-radius: 0;
+  margin-right: -1px;
+  min-height: 36px;
+  background: var(--paper);
+  font-weight: bold;
+}
+nav .active {
+  box-shadow: inset 0 -2px var(--amber);
+}
+
+/* Desktop panes and scrollable calendar */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 22vw, 355px);
+  gap: 20px;
+  height: calc(100dvh - 170px);
+  min-height: 390px;
+}
+article,
+aside {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+#scroll {
+  flex: 1;
+  overflow: auto;
+  /* Keep single-finger native scrolling. Only the calendar owns two-finger zoom. */
+  touch-action: pan-x pan-y;
+  overflow-anchor: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  border: 1px solid var(--line);
+  position: relative;
+  scrollbar-color: #645b49 var(--bg);
+  scrollbar-width: thin;
+}
+
+/* Week rows and calendar cells */
+.row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.row > * {
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+.row > :last-child {
+  border-right: 0;
+}
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #26241e;
+}
+.row small {
+  display: grid;
+  place-content: center;
+  font-size: 11px;
+  height: 35px;
+  font-weight: bold;
+}
+.cell {
+  display: block;
+  text-align: left;
+  position: relative;
+  min-height: 0;
+  height: var(--height);
+  padding: 0;
+  overflow: hidden;
+  background: #191813;
+  color: var(--ink);
+}
+.odd {
+  background: #201f19;
+}
+.blank {
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, #29261f 5px 6px);
+}
+.numbers {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 7px;
+  gap: 0;
+  line-height: 1.15;
+}
+b {
+  font-size: 16px;
+}
+em {
+  font-style: normal;
+  font-size: 10px;
+  color: #99927f;
+}
+.lunar {
+  position: absolute;
+  left: 8px;
+  top: 27px;
+  color: #abaf98;
+  font-size: 11px;
+}
+.lunar.phase {
+  font-weight: bold;
+}
+.snips {
+  position: absolute;
+  top: 48px;
+  left: 7px;
+  right: 4px;
+  font-size: 11px;
+  color: var(--ink);
+}
+.snips div {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding: 1px 0;
+}
+.cell i {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  color: var(--amber);
+  font-size: 10px;
+  font-style: normal;
+}
+.cell i:empty {
+  background: var(--amber);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+/* Workload scale and selection states */
+.busy1.cell,
+.busy1 {
+  background: #344437;
+}
+.busy2.cell,
+.busy2 {
+  background: #584223;
+}
+.busy3.cell,
+.busy3 {
+  background: #5f3025;
+}
+.cell.today b {
+  color: #17150f;
+  background: var(--amber);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+.cell.chosen,
+.cell:hover {
+  box-shadow: inset 0 0 0 1.5px var(--amber);
+  background-color: #42341f;
+}
+.cell:hover {
+  background-color: #393428;
+}
+.small .snips,
+.tiny .snips,
+.tiny em,
+.tiny .lunar {
+  display: none;
+}
+.tiny .numbers {
+  inset: 0 6px;
+  justify-content: center;
+}
+.tiny b {
+  font-size: 12px;
+}
+.tiny .label {
+  font-size: 10px;
+}
+footer {
+  padding-top: 12px;
+  font-size: 12px;
+  color: var(--meta);
+}
+u {
+  width: 13px;
+  height: 13px;
+  outline: 1px solid #ffffff22;
+}
+
+/* Day panel and account forms */
+aside,
+dialog,
+.auth {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.tabs {
+  gap: 0;
+}
+.tabs button {
+  border-radius: 0;
+  flex: 1;
+  height: 36px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--meta);
+}
+.tabs .active {
+  color: var(--amber);
+  border-bottom: 2px solid var(--amber);
+}
+[data-act='hide'] {
+  display: none;
+}
+.detail,
+.guide,
+dialog,
+.auth {
+  padding: 20px;
+}
+.detail {
+  overflow: auto;
+  flex: 1;
+}
+.detail > small {
+  color: var(--amber);
+}
+h2 {
+  margin: 4px 0 10px;
+  letter-spacing: -1px;
+  font-size: 23px;
+}
+h2 span,
+.meta,
+.guide,
+p {
+  color: var(--meta);
+}
+.meta,
+.guide {
+  font-size: 12px;
+}
+.meta svg {
+  color: var(--sage);
+  width: 14px;
+}
+.meta span {
+  margin-left: auto;
+}
+progress {
+  width: 100%;
+  height: 4px;
+  appearance: none;
+  margin: 12px 0 17px;
+  border: 0;
+}
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+progress::-webkit-progress-value {
+  background: var(--amber);
+}
+.types {
+  gap: 16px;
+  margin-bottom: 9px;
+}
+.types label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+input {
+  accent-color: var(--amber);
+  margin: 0;
+}
+textarea,
+input:not([type='radio'], [type='checkbox']) {
+  width: 100%;
+  padding: 10px;
+  background: var(--bg);
+  margin: 4px 0 12px;
+  display: block;
+}
+textarea {
+  resize: vertical;
+  height: 90px;
+  white-space: pre-wrap;
+}
+.primary {
+  background: var(--amber);
+  color: #201c13;
+  border: 0;
+  font-weight: bold;
+  width: 100%;
+  min-height: 37px;
+}
+.primary:hover {
+  background: #f2cb89;
+  color: var(--bg);
+}
+.entries,
+.guide {
+  margin-top: 21px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.entries p {
+  font-size: 13px;
+}
+.guide div {
+  margin-top: 7px;
+}
+.guide b,
+.guide em {
+  font-size: 12px;
+  color: var(--ink);
+}
+.item {
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+  padding: 8px 0;
+}
+.item button {
+  display: block;
+  text-align: left;
+  padding: 0;
+  border: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-height: 25px;
+  flex: 1;
+}
+.item small {
+  display: block;
+  color: var(--amber);
+}
+.done {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+/* Modal dialogs and search */
+dialog,
+.auth {
+  width: min(420px, 94vw);
+  border-radius: 6px;
+}
+dialog::backdrop {
+  background: #090804bb;
+}
+.top {
+  margin-bottom: 18px;
+}
+h3 {
+  margin: 0;
+}
+.auth {
+  margin: 6vh auto;
+}
+.auth h2 {
+  margin: 22px 0;
+}
+output {
+  color: var(--red);
+  display: block;
+  margin: 10px 0;
+}
+.actions,
+.option,
+dialog button {
+  margin-top: 10px;
+}
+.top button {
+  margin: 0;
+}
+#results {
+  max-height: 55vh;
+  overflow: auto;
+}
+
+/* Tablet layout */
+@media (max-width: 1200px) {
+  .views {
+    position: static;
+    transform: none;
+  }
+  .views button {
+    padding: 0 10px;
+  }
+  .desk {
+    gap: 12px;
+  }
+  .numbers {
+    left: 4px;
+    right: 4px;
+  }
+  .numbers em {
+    font-size: 9px;
+  }
+  .lunar {
+    left: 4px;
+  }
+  .tools span {
+    display: none;
+  }
+  .detail,
+  .guide {
+    padding: 14px;
+  }
+}
+
+/* Mobile layout and bottom sheet */
+@media (max-width: 850px) {
+  main {
+    padding: 0 12px;
+  }
+  header {
+    height: 56px;
+    gap: 5px;
+  }
+  header button {
+    padding: 0 8px;
+  }
+  #clock,
+  header [data-act='google'] span,
+  header small {
+    display: none;
+  }
+  strong {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .toolbar {
+    height: auto;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .period {
+    width: 100%;
+    justify-content: center;
+  }
+  .views button,
+  .tools [data-act='layers'] {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .tools [data-act='layers'] {
+    margin-left: 5px;
+  }
+  .tools button:not([data-act='layers']) {
+    padding: 0 4px;
+  }
+  [data-act='reset'] {
+    min-width: 40px;
+    font-size: 11px;
+  }
+  nav {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    margin-bottom: 10px;
+  }
+  nav button {
+    min-height: 30px;
+    padding: 0;
+  }
+  .desk {
+    display: block;
+    height: calc(100dvh - 250px);
+  }
+  article {
+    height: 100%;
+  }
+  aside {
+    display: none;
+    position: fixed;
+    inset: auto 0 0;
+    max-height: 87dvh;
+    z-index: 5;
+    box-shadow: 0 -200px 0 100vh #0007;
+  }
+  aside.shown,
+  [data-act='hide'] {
+    display: flex;
+  }
+  [data-act='hide'] {
+    flex: 0;
+  }
+  .guide {
+    display: none;
+  }
+  .row small {
+    font-size: 10px;
+  }
+  .numbers b {
+    font-size: 13px;
+  }
+  .numbers em {
+    font-size: 8px;
+  }
+  .lunar {
+    font-size: 10px;
+  }
+  footer {
+    font-size: 10px;
+  }
+  footer span {
+    gap: 5px;
+  }
+}
+@media (max-width: 370px) {
+  .toolbar {
+    justify-content: center;
+  }
+  .desk {
+    height: calc(100dvh - 294px);
+  }
+}
+[data-act='fit'] {
+  min-height: 22px;
+  color: var(--amber);
+  font-size: inherit;
+  padding: 0 6px;
+}
+.cell.chosen:is(.busy1, .busy2, .busy3) {
+  box-shadow: inset 0 0 0 2px var(--amber);
+}
+.cell.busy1.chosen {
+  background: #344437;
+}
+.cell.busy2.chosen {
+  background: #584223;
+}
+.cell.busy3.chosen {
+  background: #5f3025;
+}
+@media (max-width: 380px) {
+  footer span:first-child {
+    max-width: 92px;
+  }
+}
+:root {
+  --red: #ff847d;
+  --moon-bg: #39201e;
+  --event: #345653;
+  --band-text: #cdf3e5;
+  --rail: 42px;
+}
+
+/* Merged month labels on both sides */
+.head,
+.matrix {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail);
+}
+.head {
+  grid-template-columns: var(--rail) repeat(var(--cols), minmax(0, 1fr)) var(--rail);
+}
+/* Let the busiest day set its own row height, including the two merged month rails. */
+.matrix {
+  grid-template-rows: repeat(var(--rows), auto);
+}
+.matrix > div {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+}
+@supports not (grid-template-rows: subgrid) {
+  .matrix {
+    grid-template-rows: auto;
+  }
+  .matrix > div {
+    display: block;
+  }
+}
+.head small:first-child,
+.head small:last-child {
+  position: sticky;
+  background: inherit;
+  z-index: 1;
+}
+.head small:first-child {
+  left: 0;
+}
+.head small:last-child {
+  right: 0;
+}
+.rail {
+  position: sticky;
+  z-index: 2;
+  background: #211f19;
+}
+.left {
+  left: 0;
+  border-right: 1px solid var(--line);
+}
+.right {
+  right: 0;
+  border-left: 1px solid var(--line);
+}
+.label {
+  display: grid;
+  place-items: center;
+  border-bottom: 1px solid var(--line);
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1px;
+  font-weight: bold;
+  color: var(--amber);
+}
+
+/* Week boundaries, lunar dates and holiday markers */
+:root {
+  --week-rule: #887757;
+}
+.light {
+  --week-rule: #a69371;
+}
+.twoWeeks .row:not(.head) > :nth-child(7),
+.Year.twoWeeks .head > :nth-child(8) {
+  border-right: 3px solid var(--week-rule);
+}
+.row:not(.head):has(+ .row) > * {
+  border-bottom: 2px solid var(--week-rule);
+}
+.moonDetail:not(:empty) {
+  margin-top: 6px;
+  font-size: 12px;
+}
+.phase,
+.lunar.phase,
+.moonDay .numbers b {
+  color: var(--red);
+}
+.cell.moonDay:not(.busy1, .busy2, .busy3) {
+  background: var(--moon-bg);
+}
+.moonDay.today b {
+  background: var(--red);
+  color: var(--bg);
+}
+.cell.moonDay:before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-left: 2px solid var(--red);
+}
+.cell.holiday:after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  border-top: 6px solid var(--amber);
+  border-left: 6px solid transparent;
+}
+.holidayName {
+  color: var(--amber);
+}
+.holidayName span {
+  color: var(--band-text);
+}
+.guide {
+  margin-top: 0;
+  padding: 12px 18px;
+}
+.guide div {
+  margin-top: 4px;
+}
+.observed div small {
+  margin-right: 4px;
+}
+.detail:has(.observed) textarea {
+  height: 62px;
+}
+.snips {
+  top: 44px;
+  overflow: hidden;
+  /* Show only complete 17px preview lines above event bands and the count. */
+  max-height: var(--preview-0);
+  line-height: 15px;
+}
+.cell:has(.band) .snips {
+  max-height: var(--preview-1);
+}
+.cell:has(.lane1) .snips {
+  max-height: var(--preview-2);
+}
+
+/* Event bands, overlapping lanes and end caps */
+.band {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  background: var(--event);
+  color: var(--band-text);
+  padding: 0 4px;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 16px;
+  text-align: center;
+}
+.band.begin {
+  left: 3px;
+  border-radius: 3px 0 0 3px;
+  text-align: left;
+}
+.band.end {
+  right: 3px;
+  border-top-right-radius: 3px;
+  border-bottom-right-radius: 3px;
+}
+.lane1 {
+  bottom: 22px;
+}
+.cell:has(.band) i:empty,
+.tiny .lane1 {
+  display: none;
+}
+.cell:has(.band) i {
+  bottom: 23px;
+}
+.tiny .band {
+  bottom: 0;
+  height: 3px;
+  font-size: 0;
+}
+
+/* Reading mode has no item limit, line clamp or inner scroll area. */
+.agenda,
+.monthTag,
+.reading .cell > :is(.snips, .band, i) {
+  display: none;
+}
+.reading .cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  white-space: normal;
+  min-width: 0;
+  height: auto;
+  min-height: var(--height);
+  gap: 0;
+  font-size: var(--entry-size);
+  padding: 0.6em 0 0.65em;
+}
+.reading .numbers,
+.reading .lunar {
+  position: static;
+  padding-inline: 0.65em;
+}
+.reading .numbers b {
+  font-size: 1.35em;
+}
+.reading .monthTag {
+  display: inline;
+  margin: 0 auto 0 0.45em;
+  font-size: 0.76em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--meta);
+}
+.reading .numbers em {
+  font-size: 0.8em;
+}
+.reading .lunar {
+  margin-top: 0.25em;
+  font-size: 0.9em;
+}
+.reading .lunar:empty {
+  display: none;
+}
+.reading .agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 0.5em;
+  gap: 0.3em;
+  line-height: 1.32;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  letter-spacing: normal;
+}
+.reading .agenda > * {
+  padding: 0 0.55em;
+}
+.reading .lineItem {
+  display: grid;
+  grid-template-columns: 0.85em minmax(0, 1fr);
+  gap: 0.25em;
+}
+.reading .lineItem > :first-child {
+  color: var(--amber);
+}
+.reading .note > :first-child {
+  font-weight: bold;
+}
+.reading .google > :first-child {
+  color: var(--sage);
+}
+.reading .agenda .spanTitle {
+  background: var(--event);
+  color: var(--band-text);
+  padding-block: 0.2em;
+}
+.reading .spanTitle.starts {
+  margin-left: 0.3em;
+  border-radius: 4px 0 0 4px;
+  border-left: 2px solid var(--sage);
+}
+.reading .spanTitle.ends {
+  margin-right: 0.3em;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+.reading .row small {
+  font-size: clamp(11px, calc(var(--entry-size) * 0.85), 16px);
+}
+.reading .head small:is(:first-child, :last-child) {
+  font-size: 11px;
+}
+.reading .label {
+  grid-template-rows: 1fr;
+  align-items: start;
+  padding-top: 1.1em;
+}
+.reading .label span {
+  position: sticky;
+  top: 49px;
+}
+.observed {
+  margin: 0 0 16px;
+  border-left: 2px solid var(--amber);
+  padding-left: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.observed div {
+  margin-top: 6px;
+}
+.observed div small {
+  display: block;
+  color: var(--amber);
+  font-size: 10px;
+}
+fieldset {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: none;
+}
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 12px;
+}
+.range label {
+  min-width: 120px;
+  flex: 1;
+}
+.range input[type='date'] {
+  padding: 7px 2px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+/* Light palette and contrast overrides */
+.light {
+  color-scheme: light;
+  --bg: #f5f2e9;
+  --paper: #fffdf6;
+  --ink: #2c2a23;
+  --line: #d4cebd;
+  --meta: #676151;
+  --amber: #905318;
+  --sage: #30604b;
+  --red: #b62126;
+  --moon-bg: #ffe0db;
+  --event: #c1dfd9;
+  --band-text: #164942;
+}
+.light .cell {
+  background: #fffef8;
+}
+.light .odd {
+  background: #f4f0e6;
+}
+.light .head,
+.light .rail {
+  background: #ece7da;
+}
+.light .blank {
+  background: repeating-linear-gradient(-45deg, transparent 0 5px, #e9e3d6 5px 6px);
+}
+.light .cell.chosen,
+.light button:hover,
+.light button.active {
+  background: #fbeacb;
+}
+.light .primary,
+.light .today b {
+  color: white;
+  background: #915418;
+}
+.light .primary:hover {
+  background: #704015;
+}
+.light em,
+.light .lunar:not(.phase) {
+  color: #696455;
+}
+.light :is(.cell, u).busy1 {
+  background: #d9ead5;
+}
+.light :is(.cell, u).busy2 {
+  background: #f4d4a2;
+}
+.light :is(.cell, u).busy3 {
+  background: #edb6a8;
+}
+.light .moonDay.today b {
+  background: var(--red);
+}
+@media (max-width: 850px) {
+  :root {
+    --rail: 30px;
+  }
+  .label {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  header button {
+    padding: 0 6px;
+  }
+  .cell.holiday:after {
+    right: 1px;
+    top: 1px;
+    border-top-width: 5px;
+  }
+  .snips {
+    left: 3px;
+    font-size: 10px;
+  }
+  .numbers {
+    left: 3px;
+    right: 2px;
+  }
+  .numbers em {
+    font-size: 7px;
+  }
+}
+@media (max-width: 355px) {
+  strong {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  header {
+    gap: 3px;
+  }
+}
+
+@media (max-width: 420px) {
+  header {
+    gap: 3px;
+  }
+  header button {
+    padding: 0 5px;
+  }
+  strong {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  strong svg {
+    width: 26px;
+  }
+}
+
+/* Compact status strip and optional inspector */
+#stats {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+footer button {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 0 8px;
+}
+#live {
+  border: 0;
+  background: transparent;
+  color: var(--amber);
+  gap: 6px;
+}
+#live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+#live.ok {
+  color: var(--meta);
+}
+#live.ok::before {
+  background: #55ac88;
+}
+[data-act='menu'],
+[data-act='details'] {
+  display: none;
+}
+.tabs [data-act='hide'] {
+  display: flex;
+  flex: 0;
+}
+.guide {
+  display: block;
+  padding: 10px 16px;
+}
+.guide summary {
+  cursor: pointer;
+  font-size: 12px;
+}
+.guide[open] summary {
+  margin-bottom: 10px;
+  color: var(--amber);
+}
+.entries {
+  margin: 14px 0;
+}
+@media (min-width: 851px) {
+  .desk.collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collapsed aside {
+    display: none;
+  }
+  .collapsed [data-act='details'] {
+    display: flex;
+  }
+}
+@media (max-width: 850px) {
+  main:has(.desk) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 0 7px;
+  }
+  header {
+    height: 46px;
+    flex: none;
+  }
+  .desk {
+    flex: 1;
+    min-height: 150px;
+    height: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .toolbar {
+    margin: 5px 0;
+    gap: 4px;
+    justify-content: space-between;
+    flex: none;
+  }
+  .toolbar [data-act='menu'] {
+    display: flex;
+    font-size: 11px;
+    padding: 0 6px;
+    color: var(--amber);
+  }
+  .period {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+  }
+  .period [data-act='jump'] {
+    min-width: 0;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .period button:not([data-act='jump'], [data-act='today']) {
+    padding: 0 4px;
+  }
+  .toolbar .views,
+  main nav,
+  .toolbar [data-act='today'] {
+    display: none;
+  }
+  .expanded nav {
+    display: grid;
+    margin: 0 0 5px;
+  }
+  .expanded .views {
+    display: flex;
+    order: 4;
+    width: 100%;
+    justify-content: center;
+  }
+  .expanded .views button {
+    flex: 1;
+  }
+  .expanded .period {
+    order: 3;
+    flex: 0 0 100%;
+  }
+  .expanded [data-act='today'] {
+    display: flex;
+  }
+  footer {
+    padding: 2px 0;
+    gap: 3px;
+  }
+  footer button,
+  #stats [data-act='fit'] {
+    font-size: 11px;
+    padding: 0 5px;
+    min-height: 30px;
+  }
+  #stats {
+    gap: 6px;
+  }
+  #stats .legend {
+    display: none;
+  }
+  .expanded #stats .legend {
+    display: flex;
+  }
+  .expanded #stats {
+    flex-wrap: wrap;
+  }
+  [data-act='details'] {
+    display: flex;
+  }
+  .guide {
+    padding: 8px 14px;
+  }
+}
+@media (max-width: 370px) {
+  .tools [data-act='layers'] {
+    padding: 0 3px;
+    margin-left: 2px;
+  }
+  .period button:not([data-act='jump'], [data-act='today']) {
+    padding: 0 2px;
+  }
+}
+
+/* Google handoff and optional confirmation */
+.g-option {
+  font-size: 12px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+.g-mark {
+  color: var(--amber);
+  font-weight: bold;
+  white-space: nowrap;
+}
+.g-link {
+  color: var(--amber);
+  display: inline-block;
+  padding: 6px 0;
+  text-underline-offset: 3px;
+}
+.g-delete {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.g-delete button,
+#cancelCopy {
+  width: 100%;
+  margin-top: 9px;
+  white-space: normal;
+}
+#localDelete {
+  color: var(--red);
+}
+
+/* Month rails double as navigation, also in the single-month grid. */
+button.label {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  align-items: start;
+}
+.label span {
+  position: sticky;
+  top: 46px;
+}
+button.label:hover,
+.Month button.label {
+  background: var(--busy1, #ad93531c);
+}
+.monthTag:hover,
+.label:hover span {
+  text-decoration: underline;
+}
+[data-move] {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.grip {
+  color: var(--meta);
+  font-size: 18px;
+  padding: 4px;
+}
+.moving,
+.moving * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.dragGhost {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 176px;
+  padding: 9px;
+  background: var(--paper);
+  color: var(--amber);
+  border: 1px solid var(--amber);
+  border-radius: 5px;
+  box-shadow: 0 4px 15px #0005;
+}
+.dropDay {
+  outline: 2px solid var(--amber);
+  outline-offset: -3px;
+}
+.dropBefore {
+  box-shadow: inset 0 2px var(--amber);
+}
+.dropAfter {
+  box-shadow: inset 0 -2px var(--amber);
+}
+[data-act='summary'] {
+  color: var(--amber);
+}
+@media (max-width: 850px) {
+  .toolbar [data-act='today'] {
+    display: flex;
+    margin: 0;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+  [data-act='summary'] {
+    padding: 0 8px;
+  }
+  [data-act='summary'] span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .toolbar [data-act='today'] {
+    font-size: 10px;
+    padding: 0 2px;
+  }
+  .toolbar [data-act='summary'] {
+    padding: 0 5px;
+  }
+}
+
+#report .switches,
+#figures {
+  display: flex;
+  gap: 4px;
+  margin: 10px 0;
+  align-items: center;
+}
+.switches button,
+.switches strong,
+#figures div {
+  flex: 1;
+  justify-content: center;
+  text-align: center;
+  font-size: 12px;
+  padding: 4px;
+}
+#rangeLabel {
+  font-size: 12px;
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+#earlier,
+#later {
+  flex: 0 0 30px;
+  font-size: 20px;
+}
+#figures div {
+  border: 1px solid var(--line);
+  padding: 9px 0;
+}
+#figures b {
+  display: block;
+  font-size: 20px;
+  color: var(--amber);
+}
+#reportRows {
+  overflow: auto;
+  max-height: 35dvh;
+  overflow-wrap: anywhere;
+}
+#reportRows div {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  white-space: pre-wrap;
+}
+#reportRows small {
+  display: block;
+  color: var(--meta);
+  margin-bottom: 4px;
+}
+#insight {
+  overflow-wrap: anywhere;
+  max-height: 4em;
+  overflow: auto;
+}
+#downloadReport {
+  width: 100%;
+}
+</style><body data-mode="preview"><main></main><dialog></dialog><script>const previewHolidays={"Vietnam": [{"name": "New Year\u2019s Day \u00b7 T\u1ebft D\u01b0\u01a1ng l\u1ecbch", "solar": "01-01", "shared": true, "short": "New Year"}, {"name": "T\u1ebft \u00b7 Lunar New Year", "lunar": "01-01", "short": "T\u1ebft"}, {"name": "H\u00f9ng Kings\u2019 Commemoration \u00b7 Gi\u1ed7 T\u1ed5 H\u00f9ng V\u01b0\u01a1ng", "lunar": "03-10"}, {"name": "Reunification Day \u00b7 Ng\u00e0y Gi\u1ea3i ph\u00f3ng mi\u1ec1n Nam", "solar": "04-30"}, {"name": "International Workers\u2019 Day", "solar": "05-01"}, {"name": "National Day \u00b7 Qu\u1ed1c kh\u00e1nh", "solar": "09-02"}, {"name": "Vietnamese Culture Day", "solar": "11-24", "from": 2026}], "International": [{"name": "Christmas Day", "solar": "12-25"}, {"name": "Easter Sunday", "easter": true}, {"name": "Black Friday", "weekday": [11, 4, 4], "offset": 1}, {"name": "World Walking Meditation Day", "short": "Walking meditation", "weekday": [11, 6, "last"], "from": 2027}, {"name": "Earth Day", "solar": "04-22"}, {"name": "International Meditation Day \u00b7 informal", "solar": "05-21"}, {"name": "World Meditation Day \u00b7 UN", "solar": "12-21", "from": 2024}, {"name": "Mother\u2019s Day", "weekday": [5, 7, 2]}, {"name": "Father\u2019s Day", "weekday": [6, 7, 3]}], "Vietnam breaks": [{"name": "New Year break \u00b7 public sector", "date": "2026-01-01", "through": "2026-01-04"}, {"name": "T\u1ebft break \u00b7 public sector", "date": "2026-02-14", "through": "2026-02-22"}, {"name": "H\u00f9ng Kings\u2019 break \u00b7 public sector", "date": "2026-04-25", "through": "2026-04-27"}, {"name": "Reunification & Workers\u2019 break \u00b7 public sector", "date": "2026-04-30", "through": "2026-05-03"}, {"name": "National Day break \u00b7 public sector", "date": "2026-08-29", "through": "2026-09-02"}, {"name": "New Year break \u00b7 public sector", "date": "2027-01-01", "through": "2027-01-03"}, {"name": "T\u1ebft break \u00b7 public sector", "date": "2027-02-04", "through": "2027-02-10"}, {"name": "H\u00f9ng Kings\u2019 break \u00b7 public sector", "date": "2027-04-16", "through": "2027-04-18"}, {"name": "Reunification & Workers\u2019 break \u00b7 public sector", "date": "2027-04-30", "through": "2027-05-03"}, {"name": "National Day break \u00b7 public sector", "date": "2027-09-02", "through": "2027-09-05"}]};
+// DOM selectors, escaped text, static icons and the browser theme.
+const $ = (s) => document.querySelector(s),
+  main = $('main'),
+  modal = $('dialog'),
+  { mode, key, google: clientId } = document.body.dataset
+// Encode all externally supplied text before inserting it into an HTML template.
+const esc = (x) =>
+  String(x).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
+const paths = {
+  left: 'M15 5l-7 7 7 7',
+  right: 'M9 5l7 7-7 7',
+  plus: 'M4 12h16M12 4v16',
+  minus: 'M4 12h16',
+  close: 'M5 5l14 14M19 5L5 19',
+  logout: 'M10 4H4v16h6M9 12h12l-5-5m5 5-5 5',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6',
+  layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+  calendar: 'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4',
+  moon: 'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z',
+  edit: 'M4 16L17 3l4 4-13 13-5 1zM14 6l4 4',
+  trash: 'M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6',
+  inbox: 'M2 14l4-10h12l4 10v6H2zM2 14h6l2 3h4l2-3h6',
+}
+const icon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[id]}"/></svg>`
+// A single public display name follows the owner across devices. The preview stays local.
+const defaultName = 'Time Anchor'
+let productName = document.body.dataset.product || localStorage.timeAnchorPreviewName || defaultName
+function brand() {
+  const mark = '<svg aria-hidden="true" viewBox="0 0 36 36"><circle cx="18" cy="10" r="8"/><path d="M18 5v5l4 2M18 18v15M11 22h14M3 21q3 10 15 12 12-2 15-12M2 27l1-6 6 3M27 24l6-3 1 6"/></svg>'
+  return '<strong>'+mark+'<span class="brand-text">'+esc(productName)+'</span></strong>'
+}
+const btn = (id, s, title = '') =>
+  `<button type="button" data-act="${id}" title="${title}" aria-label="${title || s}">${paths[s] ? icon(s) : s}</button>`
+paths.lock = 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3'
+paths.sun =
+  'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2'
+function theme(light) {
+  document.documentElement.classList.toggle('light', light)
+  const b = $('[data-act=theme]')
+  if (b) {
+    b.innerHTML = icon(light ? 'moon' : 'sun')
+    b.title = light ? 'Switch to dark mode' : 'Switch to light mode'
+    b.setAttribute('aria-label', b.title)
+  }
+}
+theme(localStorage.timeAnchorTheme === 'light')
+
+;
+// Session-aware JSON transport, sign-in, password changes and local screen lock.
+// The bundled preview is the only mode that writes planner data to browser storage.
+let revision = 0
+const preview = mode === 'preview'
+async function api(action, data = {}) {
+  if (preview) {
+    let a = JSON.parse(localStorage.timeAnchorDemo || '[]')
+    if (action === 'save')
+      a = data.id
+        ? a.map((i) => (i.id === data.id ? data : i))
+        : [{ ...data, id: Date.now() }, ...a]
+    if (action === 'move') {
+      const row = a.find((i) => i.id === data.id)
+      const dest = ordered(
+        a.filter((i) => i.id !== row.id && i.stamp === data.stamp && i.kind !== 'event'),
+      )
+      row.stamp = data.stamp
+      dest.splice(
+        data.before === null ? dest.length : dest.findIndex((i) => i.id === data.before),
+        0,
+        row,
+      )
+      dest.forEach((item, index) => (item.sort_key = index))
+    }
+    if (action === 'delete') a = a.filter((i) => i.id !== data.id)
+    localStorage.timeAnchorDemo = JSON.stringify(a)
+    return a
+  }
+  const r = await fetch('index.php', {
+    method: 'POST',
+    signal: action === 'changes' && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined,
+    headers: { 'Content-Type': 'application/json', 'X-Time-Anchor': key },
+    body: JSON.stringify({ ...data, action, revision }),
+  })
+  const value = await r.json().catch(() => ({ error: 'Invalid response. Check PHP and reload.' }))
+  if (mode === 'planner' && (r.status === 403 || (r.status === 401 && action !== 'password'))) {
+    lockScreen()
+    throw Error('Sign in again.')
+  }
+  if (r.ok && action === 'changes') return value
+  if (r.ok && value.items) {
+    revision = value.revision
+    return value.items
+  }
+  if (!r.ok) throw Error(value.error)
+  return value
+}
+// The server chooses setup or login. The browser cannot grant itself access.
+function auth() {
+  const setup = mode === 'setup'
+  main.innerHTML = `<form class="auth">${brand()}<h2>${setup ? 'Set up your calendar' : 'Private calendar'}</h2>
+ ${
+   setup
+     ? `<label>Product name<input name="product" required maxlength="40" value="${esc(productName)}"></label>
+ <label>Installation key<input required name="code" type="password"></label>
+ <label>MySQL host<input required name="host" value="localhost"></label>
+ <label>Port<input required name="port" type="number" value="3306"></label>
+ <label>Full MySQL database name<input required name="db"></label><label>Full MySQL username<input required name="user"></label>
+ <label>Database password (12+ characters)<input required minlength="12" autocomplete="new-password" name="pass" type="password"></label>
+ `
+     : ''
+ }
+ <label>${setup ? 'Create planner password (15+ characters)' : 'Planner password'}<input required type="password" name="password" autocomplete="${setup ? 'new' : 'current'}-password"></label>
+ ${setup ? '' : '<label class="option"><input type="checkbox" name="remember" value="yes">Remember this device for 30 days</label>'}
+ <output></output><button class="primary">${setup ? 'Install' : 'Sign in'} →</button></form>`
+  $('form').onsubmit = async (e) => {
+    e.preventDefault()
+    try {
+      await api(mode, Object.fromEntries(new FormData(e.target)))
+      location.reload()
+    } catch (err) {
+      $('output').textContent = err.message
+    }
+  }
+}
+// Keep the screen private on timeout and on back/forward cache restoration.
+function lockScreen() {
+  token = ''
+  events = []
+  items = []
+  drafts.clear()
+  modal.close()
+  modal.replaceChildren()
+  main.textContent = 'Session ended. Reloading…'
+  location.reload()
+}
+function watchSession() {
+  let last = Date.now(),
+    ping = last
+  const expire = () => Date.now() - last >= 1800000
+  for (const name of ['pointerdown', 'keydown', 'wheel']) {
+    document.addEventListener(
+      name,
+      (e) => {
+        if (!e.isTrusted) return
+        if (expire()) return lockScreen()
+        last = Date.now()
+        if (last - ping > 240000) {
+          ping = last
+          api('active').catch(() => {})
+        }
+      },
+      { passive: true },
+    )
+  }
+  setInterval(() => {
+    if (expire()) lockScreen()
+  }, 15000)
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && expire()) lockScreen()
+  })
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) lockScreen()
+  })
+}
+// The application name is public on the sign-in screen. Update it without losing open drafts.
+function renameDialog() {
+  pop(
+    'Rename product',
+    `<form id="rename">
+      <label>Product name<input name="product" required maxlength="40" value="${esc(productName)}" autofocus></label>
+      <p>${preview ? 'This preview saves the name only in this browser.' : 'This name appears on the public sign-in page and across your devices. The web address stays the same.'}</p>
+      <output></output>
+      <div class="actions"><button type="button" id="defaultName">Use default</button>
+      <button class="primary">Save name</button></div>
+    </form>`,
+  )
+  const form = $('#rename')
+  $('#defaultName').onclick = () => {
+    form.product.value = defaultName
+  }
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    const product = form.product.value.trim()
+    if (!product) {
+      form.querySelector('output').textContent = 'Enter a name.'
+      return
+    }
+    try {
+      if (preview) localStorage.timeAnchorPreviewName = product
+      productName = preview ? product : (await api('rename', { product })).product
+      document.title = productName + (preview ? ' · Local preview' : ' · Calendar')
+      $('.brand-text').textContent = productName
+      modal.close()
+    } catch (err) {
+      form.querySelector('output').textContent = err.message
+    }
+  }
+}
+if (preview) document.title = productName + ' · Local preview'
+
+// Re-authenticate before changing the owner secret. Reload obtains a new CSRF value.
+function passwordDialog() {
+  pop(
+    'Change planner password',
+    `<form id="change">
+ <label>Current password<input type="password" name="current" autocomplete="current-password" required></label>
+ <label>New password · 15+ characters<input type="password" name="password" autocomplete="new-password" required minlength="15"></label>
+ <label>Repeat new password<input type="password" name="repeat" autocomplete="new-password" required></label>
+ <p>Other devices will need to sign in again. Save your drafts first.</p>
+ <output></output><button class="primary">Update password</button></form>`,
+  )
+  $('#change').onsubmit = async (e) => {
+    e.preventDefault()
+    const { current, password, repeat } = Object.fromEntries(new FormData(e.target))
+    if (password !== repeat) {
+      $('#change output').textContent = 'Passwords do not match.'
+      return
+    }
+    try {
+      await api('password', { current, password })
+      location.reload()
+    } catch (err) {
+      if ($('#change output')) $('#change output').textContent = err.message
+    }
+  }
+}
+
+;
+// Generated by tools/months.cjs. Edit the generator instead of individual day numbers.
+const lunarMonths=[[-377,11],[-348,12],[-319,1],[-289,2],[-259,3],[-230,4],[-200,5],[-171,6],[-141,7],[-111,8],[-82,9],[-52,10],[-23,11],[7,12],[36,1],[66,2],[95,3],[124,4],[154,5],[183,6],[213,7],[243,8],[272,9],[302,10],[332,11],[361,12],[391,1],[420,2],[450,3],[479,4],[508,5],[538,-5],[567,6],[597,7],[626,8],[656,9],[686,10],[716,11],[745,12],[775,1],[804,2],[834,3],[863,4],[892,5],[922,6],[951,7],[981,8],[1010,9],[1040,10],[1070,11],[1099,12],[1129,1],[1159,2],[1188,3],[1218,4],[1247,5],[1276,6],[1306,7],[1335,8],[1364,9],[1394,10],[1424,11],[1453,12],[1483,1],[1513,2],[1543,3],[1572,4],[1602,-4],[1631,5],[1660,6],[1690,7],[1719,8],[1748,9],[1778,10],[1807,11],[1837,12],[1867,1],[1897,2],[1926,3],[1956,4],[1986,5],[2015,6],[2044,7],[2074,8],[2103,9],[2132,10],[2162,11],[2191,12],[2221,1],[2251,2],[2281,3],[2310,4],[2340,5],[2369,6],[2399,7],[2428,8],[2458,-8],[2487,9],[2516,10],[2546,11],[2575,12],[2605,1],[2635,2],[2664,3],[2694,4],[2724,5],[2753,6],[2783,7],[2812,8],[2842,9],[2871,10],[2901,11],[2930,12],[2959,1],[2989,2],[3018,3],[3048,4],[3078,5],[3107,6],[3137,7],[3166,8],[3196,9],[3226,10],[3255,11],[3285,12],[3314,1],[3343,2],[3373,3],[3402,4],[3432,5],[3461,6],[3491,-6],[3521,7],[3550,8],[3580,9],[3610,10],[3639,11],[3669,12],[3698,1],[3728,2],[3757,3],[3786,4],[3816,5],[3845,6],[3875,7],[3904,8],[3934,9],[3964,10],[3993,11],[4023,12],[4053,1],[4082,2],[4112,3],[4141,4],[4170,5],[4200,6],[4229,7],[4258,8],[4288,9],[4318,10],[4347,11],[4377,12],[4407,1],[4437,2],[4466,3],[4496,4],[4525,-4],[4554,5],[4584,6],[4613,7],[4642,8],[4672,9],[4701,10],[4731,11],[4761,12],[4791,1],[4821,2],[4850,3],[4880,4],[4909,5],[4938,6],[4968,7],[4997,8],[5026,9],[5056,10],[5085,11],[5115,12],[5145,1],[5175,2],[5204,3],[5234,4],[5263,5],[5293,6],[5322,7],[5352,8],[5381,9],[5410,10],[5440,11],[5469,12],[5499,1],[5529,2],[5558,-2],[5588,3],[5618,4],[5647,5],[5677,6],[5706,7],[5736,8],[5765,9],[5794,10],[5824,11],[5853,12],[5883,1],[5912,2],[5942,3],[5972,4],[6001,5],[6031,6],[6061,7],[6090,8],[6120,9],[6149,10],[6178,11],[6208,12],[6237,1],[6267,2],[6296,3],[6326,4],[6355,5],[6385,6],[6415,7],[6444,-7],[6474,8],[6504,9],[6533,10],[6563,11],[6592,12],[6621,1],[6651,2],[6680,3],[6710,4],[6739,5],[6769,6],[6798,7],[6828,8],[6858,9],[6887,10],[6917,11],[6947,12],[6976,1],[7006,2],[7035,3],[7064,4],[7094,5],[7123,6],[7152,7],[7182,8],[7212,9],[7241,10],[7271,11],[7301,12],[7331,1],[7360,2],[7390,3],[7419,4],[7448,5],[7478,-5],[7507,6],[7536,7],[7566,8],[7595,9],[7625,10],[7655,11],[7685,12],[7715,1],[7744,2],[7774,3],[7803,4],[7832,5],[7862,6],[7891,7],[7920,8],[7950,9],[7979,10],[8009,11],[8039,12],[8069,1],[8098,2],[8128,3],[8158,4],[8187,5],[8216,6],[8246,7],[8275,8],[8304,9],[8334,10],[8363,11],[8393,12],[8423,1],[8452,2],[8482,3],[8512,-3],[8541,4],[8571,5],[8600,6],[8630,7],[8659,8],[8688,9],[8718,10],[8747,11],[8777,12],[8806,1],[8836,2],[8866,3],[8896,4],[8925,5],[8955,6],[8984,7],[9014,8],[9043,9],[9072,10],[9102,11],[9131,12],[9161,1],[9190,2],[9220,3],[9250,4],[9279,5],[9309,6],[9338,7],[9368,8],[9397,-8],[9427,9],[9456,10],[9486,11],[9515,12],[9545,1],[9574,2],[9604,3],[9633,4],[9663,5],[9692,6],[9722,7],[9752,8],[9781,9],[9811,10],[9840,11],[9870,12],[9899,1],[9929,2],[9958,3],[9988,4],[10017,5],[10047,6],[10076,7],[10106,8],[10135,9],[10165,10],[10195,11],[10224,12],[10254,1],[10284,2],[10313,3],[10342,4],[10372,5],[10401,-5],[10430,6],[10460,7],[10490,8],[10519,9],[10549,10],[10579,11],[10608,12],[10638,1],[10668,2],[10697,3],[10726,4],[10756,5],[10785,6],[10814,7],[10844,8],[10873,9],[10903,10],[10933,11],[10963,12],[10992,1],[11022,2],[11052,3],[11081,4],[11110,5],[11140,6],[11169,7],[11198,8],[11228,9],[11257,10],[11287,11],[11317,12],[11346,1],[11376,2],[11406,3],[11435,4],[11465,-4],[11494,5],[11524,6],[11553,7],[11582,8],[11612,9],[11641,10],[11671,11],[11700,12],[11730,1],[11760,2],[11790,3],[11819,4],[11849,5],[11878,6],[11908,7],[11937,8],[11966,9],[11996,10],[12025,11],[12055,12],[12084,1],[12114,2],[12144,3],[12173,4],[12203,5],[12233,6],[12262,7],[12292,8],[12321,9],[12350,10],[12380,11],[12409,12],[12439,1],[12468,2],[12498,-2],[12527,3],[12557,4],[12587,5],[12616,6],[12646,7],[12675,8],[12705,9],[12734,10],[12764,11],[12793,12],[12823,1],[12852,2],[12882,3],[12911,4],[12941,5],[12970,6],[13000,7],[13030,8],[13059,9],[13089,10],[13118,11],[13148,12],[13177,1],[13207,2],[13236,3],[13266,4],[13295,5],[13324,6],[13354,7],[13384,-7],[13413,8],[13443,9],[13473,10],[13502,11],[13532,12],[13561,1],[13591,2],[13620,3],[13650,4],[13679,5],[13708,6],[13738,7],[13767,8],[13797,9],[13827,10],[13857,11],[13886,12],[13916,1],[13946,2],[13975,3],[14004,4],[14034,5],[14063,6],[14092,7],[14122,8],[14151,9],[14181,10],[14210,11],[14240,12],[14270,1],[14300,2],[14329,3],[14359,4],[14388,5],[14418,-5],[14447,6],[14476,7],[14506,8],[14535,9],[14565,10],[14594,11],[14624,12],[14654,1],[14684,2],[14713,3],[14743,4],[14772,5],[14802,6],[14831,7],[14860,8],[14890,9],[14919,10],[14949,11],[14978,12],[15008,1],[15038,2],[15067,3],[15097,4],[15127,5],[15156,6],[15186,7],[15215,8],[15244,9],[15274,10],[15303,11],[15333,12],[15362,1],[15392,2],[15421,3],[15451,4],[15481,-4],[15510,5],[15540,6],[15569,7],[15599,8],[15628,9],[15658,10],[15687,11],[15717,12],[15746,1],[15776,2],[15805,3],[15835,4],[15864,5],[15894,6],[15924,7],[15953,8],[15983,9],[16012,10],[16042,11],[16071,12],[16101,1],[16130,2],[16160,3],[16189,4],[16219,5],[16248,6],[16278,7],[16307,8],[16337,9],[16367,-9],[16396,10],[16426,11],[16455,12],[16485,1],[16514,2],[16544,3],[16573,4],[16602,5],[16632,6],[16661,7],[16691,8],[16721,9],[16751,10],[16780,11],[16810,12],[16839,1],[16869,2],[16898,3],[16928,4],[16957,5],[16986,6],[17016,7],[17045,8],[17075,9],[17105,10],[17134,11],[17164,12],[17194,1],[17223,2],[17253,3],[17282,4],[17312,5],[17341,6],[17370,-6],[17400,7],[17429,8],[17459,9],[17488,10],[17518,11],[17548,12],[17578,1],[17607,2],[17637,3],[17666,4],[17696,5],[17725,6],[17754,7],[17784,8],[17813,9],[17842,10],[17872,11],[17902,12],[17932,1],[17961,2],[17991,3],[18021,4],[18050,5],[18080,6],[18109,7],[18138,8],[18168,9],[18197,10],[18226,11],[18256,12],[18286,1],[18315,2],[18345,3],[18375,4],[18405,-4],[18434,5],[18464,6],[18493,7],[18522,8],[18552,9],[18581,10],[18610,11],[18640,12],[18670,1],[18699,2],[18729,3],[18759,4],[18788,5],[18818,6],[18847,7],[18877,8],[18906,9],[18936,10],[18965,11],[18995,12],[19024,1],[19054,2],[19083,3],[19113,4],[19142,5],[19172,6],[19202,7],[19231,8],[19261,9],[19290,10],[19320,11],[19349,12],[19379,1],[19408,2],[19438,-2],[19467,3],[19496,4],[19526,5],[19556,6],[19585,7],[19615,8],[19645,9],[19674,10],[19704,11],[19733,12],[19763,1],[19792,2],[19822,3],[19851,4],[19880,5],[19910,6],[19939,7],[19969,8],[19999,9],[20028,10],[20058,11],[20088,12],[20117,1],[20147,2],[20176,3],[20206,4],[20235,5],[20264,6],[20294,-6],[20323,7],[20353,8],[20382,9],[20412,10],[20442,11],[20472,12],[20501,1],[20531,2],[20560,3],[20590,4],[20619,5],[20648,6],[20678,7],[20707,8],[20736,9],[20766,10],[20796,11],[20826,12],[20855,1],[20885,2],[20915,3],[20944,4],[20974,5],[21003,6],[21032,7],[21062,8],[21091,9],[21120,10],[21150,11],[21180,12],[21209,1],[21239,2],[21269,3],[21299,4],[21328,5],[21358,-5],[21387,6],[21416,7],[21446,8],[21475,9],[21504,10],[21534,11],[21564,12],[21593,1],[21623,2],[21653,3],[21682,4],[21712,5],[21741,6],[21771,7],[21800,8],[21830,9],[21859,10],[21888,11],[21918,12],[21947,1],[21977,2],[22007,3],[22036,4],[22066,5],[22096,6],[22125,7],[22155,8],[22184,9],[22214,10],[22243,11],[22273,12],[22302,1],[22331,2],[22361,3],[22390,-3],[22420,4],[22450,5],[22479,6],[22509,7],[22539,8],[22568,9],[22598,10],[22627,11],[22657,12],[22686,1],[22715,2],[22745,3],[22774,4],[22804,5],[22833,6],[22863,7],[22893,8],[22922,9],[22952,10],[22982,11],[23011,12],[23041,1],[23070,2],[23100,3],[23129,4],[23158,5],[23188,6],[23217,7],[23247,8],[23276,9],[23306,10],[23336,11],[23366,-11],[23395,12],[23425,1],[23454,2],[23484,3],[23513,4],[23542,5],[23572,6],[23601,7],[23630,8],[23660,9],[23690,10],[23720,11],[23749,12],[23779,1],[23809,2],[23838,3],[23868,4],[23897,5],[23926,6],[23956,7],[23985,8],[24014,9],[24044,10],[24074,11],[24103,12],[24133,1],[24163,2],[24193,3],[24222,4],[24252,5],[24281,6],[24310,-6],[24340,7],[24369,8],[24398,9],[24428,10],[24457,11],[24487,12],[24517,1],[24547,2],[24576,3],[24606,4],[24636,5],[24665,6],[24694,7],[24724,8],[24753,9],[24782,10],[24812,11],[24841,12],[24871,1],[24901,2],[24930,3],[24960,4],[24990,5],[25019,6],[25049,7],[25078,8],[25108,9],[25137,10],[25166,11],[25196,12],[25225,1],[25255,2],[25285,3],[25314,4],[25344,5],[25374,-5],[25403,6],[25433,7],[25462,8],[25492,9],[25521,10],[25550,11],[25580,12],[25609,1],[25639,2],[25668,3],[25698,4],[25728,5],[25757,6],[25787,7],[25816,8],[25846,9],[25876,10],[25905,11],[25935,12],[25964,1],[25993,2],[26023,3],[26052,4],[26082,5],[26111,6],[26141,7],[26170,8],[26200,9],[26230,10],[26260,11],[26289,12],[26319,1],[26348,2],[26378,-2],[26407,3],[26436,4],[26466,5],[26495,6],[26525,7],[26554,8],[26584,9],[26614,10],[26643,11],[26673,12],[26703,1],[26732,2],[26762,3],[26791,4],[26820,5],[26850,6],[26879,7],[26908,8],[26938,9],[26968,10],[26997,11],[27027,12],[27057,1],[27087,2],[27116,3],[27146,4],[27175,5],[27204,6],[27234,7],[27263,-7],[27292,8],[27322,9],[27351,10],[27381,11],[27411,12],[27441,1],[27471,2],[27500,3],[27530,4],[27559,5],[27588,6],[27618,7],[27647,8],[27676,9],[27706,10],[27735,11],[27765,12],[27795,1],[27825,2],[27854,3],[27884,4],[27913,5],[27943,6],[27972,7],[28002,8],[28031,9],[28060,10],[28090,11],[28119,12],[28149,1],[28179,2],[28208,3],[28238,4],[28268,5],[28297,-5],[28327,6],[28356,7],[28386,8],[28415,9],[28444,10],[28474,11],[28503,12],[28533,1],[28562,2],[28592,3],[28622,4],[28651,5],[28681,6],[28711,7],[28740,8],[28770,9],[28799,10],[28828,11],[28858,12],[28887,1],[28917,2],[28946,3],[28976,4],[29005,5],[29035,6],[29065,7],[29094,8],[29124,9],[29153,10],[29183,11],[29213,12],[29242,1],[29271,2],[29301,3],[29330,-3],[29360,4],[29389,5],[29419,6],[29448,7],[29478,8],[29508,9],[29537,10],[29567,11],[29597,12],[29626,1],[29655,2],[29685,3],[29714,4],[29744,5],[29773,6],[29802,7],[29832,8],[29862,9],[29891,10],[29921,11],[29951,12],[29981,1],[30010,2],[30040,3],[30069,4],[30098,5],[30128,6],[30157,7],[30186,8],[30216,-8],[30245,9],[30275,10],[30305,11],[30335,12],[30364,1],[30394,2],[30424,3],[30453,4],[30482,5],[30512,6],[30541,7],[30570,8],[30600,9],[30629,10],[30659,11],[30689,12],[30719,1],[30748,2],[30778,3],[30808,4],[30837,5],[30866,6],[30896,7],[30925,8],[30954,9],[30984,10],[31013,11],[31043,12],[31073,1],[31102,2],[31132,3],[31162,4],[31191,5],[31221,6],[31250,-6],[31280,7],[31309,8],[31338,9],[31368,10],[31397,11],[31427,12],[31456,1],[31486,2],[31516,3],[31545,4],[31575,5],[31605,6],[31634,7],[31664,8],[31693,9],[31722,10],[31752,11],[31781,12],[31811,1],[31840,2],[31870,3],[31899,4],[31929,5],[31959,6],[31988,7],[32018,8],[32047,9],[32077,10],[32106,11],[32136,12],[32165,1],[32195,2],[32224,3],[32254,4],[32283,-4],[32313,5],[32342,6],[32372,7],[32402,8],[32431,9],[32461,10],[32490,11],[32520,12],[32549,1],[32579,2],[32608,3],[32638,4],[32667,5],[32697,6],[32726,7],[32756,8],[32785,9],[32815,10],[32845,11],[32874,12],[32904,1],[32933,2],[32963,3],[32992,4],[33022,5],[33051,6],[33080,7],[33110,8],[33139,9],[33169,10],[33199,11],[33229,12],[33258,1],[33288,2],[33318,3],[33347,-3],[33376,4],[33406,5],[33435,6],[33464,7],[33494,8],[33523,9],[33553,10],[33583,11],[33613,12],[33642,1],[33672,2],[33702,3],[33731,4],[33760,5],[33790,6],[33819,7],[33848,8],[33878,9],[33907,10],[33937,11],[33966,12],[33996,1],[34026,2],[34056,3],[34085,4],[34115,5],[34144,6],[34174,7],[34203,-7],[34232,8],[34262,9],[34291,10],[34321,11],[34350,12],[34380,1],[34410,2],[34440,3],[34469,4],[34499,5],[34528,6],[34558,7],[34587,8],[34616,9],[34646,10],[34675,11],[34705,12],[34734,1],[34764,2],[34794,3],[34823,4],[34853,5],[34883,6],[34912,7],[34941,8],[34971,9],[35000,10],[35030,11],[35059,12],[35089,1],[35118,2],[35148,3],[35177,4],[35207,5],[35237,-5],[35266,6],[35296,7],[35325,8],[35355,9],[35384,10],[35414,11],[35443,12],[35473,1],[35502,2],[35532,3],[35561,4],[35591,5],[35620,6],[35650,7],[35680,8],[35709,9],[35739,10],[35768,11],[35798,12],[35827,1],[35857,2],[35886,3],[35916,4],[35945,5],[35974,6],[36004,7],[36034,8],[36063,9],[36093,10],[36123,11],[36152,12],[36182,1],[36211,2],[36241,3],[36270,4],[36300,-4],[36329,5],[36358,6],[36388,7],[36417,8],[36447,9],[36477,10],[36507,11],[36536,12],[36566,1],[36595,2],[36625,3],[36654,4],[36684,5],[36713,6],[36742,7],[36772,8],[36801,9],[36831,10],[36860,11],[36890,12],[36920,1],[36950,2],[36979,3],[37009,4],[37038,5],[37068,6],[37097,7],[37126,8],[37156,-8],[37185,9],[37215,10],[37244,11],[37274,12],[37304,1],[37334,2],[37363,3],[37393,4],[37422,5],[37452,6],[37481,7],[37510,8],[37540,9],[37569,10],[37598,11],[37628,12],[37658,1],[37688,2],[37717,3],[37747,4],[37777,5],[37806,6],[37836,7],[37865,8],[37894,9],[37924,10],[37953,11],[37982,12],[38012,1],[38042,2],[38071,3],[38101,4],[38131,5],[38160,6],[38190,-6],[38219,7],[38249,8],[38278,9],[38308,10],[38337,11],[38367,12],[38396,1],[38426,2],[38455,3],[38485,4],[38514,5],[38544,6],[38574,7],[38603,8],[38633,9],[38662,10],[38692,11],[38721,12],[38751,1],[38780,2],[38810,3],[38839,4],[38869,5],[38898,6],[38928,7],[38957,8],[38987,9],[39017,10],[39046,11],[39076,12],[39105,1],[39135,2],[39164,3],[39194,4],[39223,-4],[39252,5],[39282,6],[39311,7],[39341,8],[39371,9],[39401,10],[39430,11],[39460,12],[39489,1],[39519,2],[39548,3],[39578,4],[39607,5],[39636,6],[39666,7],[39695,8],[39725,9],[39754,10],[39784,11],[39814,12],[39844,1],[39873,2],[39903,3],[39932,4],[39962,5],[39991,6],[40020,7],[40050,8],[40079,9],[40109,10],[40138,11],[40168,12],[40198,1],[40228,2],[40257,3],[40287,-3],[40316,4],[40346,5],[40375,6],[40404,7],[40433,8],[40463,9],[40492,10],[40522,11],[40552,12],[40582,1],[40611,2],[40641,3],[40671,4],[40700,5],[40730,6],[40759,7],[40788,8],[40818,9],[40847,10],[40876,11],[40906,12],[40936,1],[40965,2],[40995,3],[41025,4],[41054,5],[41084,6],[41113,7],[41143,-7],[41172,8],[41202,9],[41231,10],[41260,11],[41290,12],[41320,1],[41349,2],[41379,3],[41409,4],[41438,5],[41468,6],[41497,7],[41527,8],[41556,9],[41586,10],[41615,11],[41645,12],[41674,1],[41704,2],[41733,3],[41763,4],[41792,5],[41822,6],[41852,7],[41881,8],[41911,9],[41940,10],[41970,11],[41999,12],[42029,1],[42058,2],[42087,3],[42117,4],[42146,5],[42176,-5],[42206,6],[42235,7],[42265,8],[42295,9],[42324,10],[42354,11],[42383,12],[42413,1],[42442,2],[42471,3],[42501,4],[42530,5],[42560,6],[42589,7],[42619,8],[42649,9],[42678,10],[42708,11],[42738,12],[42767,1],[42797,2],[42826,3],[42856,4],[42885,5],[42914,6],[42944,7],[42973,8],[43003,9],[43032,10],[43062,11],[43092,12],[43122,1],[43151,2],[43181,3],[43210,4],[43240,-4],[43269,5],[43298,6],[43327,7],[43357,8],[43386,9],[43416,10],[43446,11],[43476,12],[43505,1],[43535,2],[43565,3],[43594,4],[43624,5],[43653,6],[43682,7],[43711,8],[43741,9],[43770,10],[43800,11],[43830,12],[43859,1],[43889,2],[43919,3],[43949,4],[43978,5],[44008,6],[44037,7],[44066,8],[44096,-8],[44125,9],[44154,10],[44184,11],[44213,12],[44243,1],[44273,2],[44303,3],[44332,4],[44362,5],[44391,6],[44421,7],[44450,8],[44480,9],[44509,10],[44538,11],[44568,12],[44597,1],[44627,2],[44657,3],[44686,4],[44716,5],[44746,6],[44775,7],[44805,8],[44834,9],[44864,10],[44893,11],[44922,12],[44952,1],[44981,2],[45011,3],[45040,4],[45070,5],[45100,6],[45129,-6],[45159,7],[45189,8],[45218,9],[45248,10],[45277,11],[45307,12],[45336,1],[45365,2],[45395,3],[45424,4],[45454,5],[45483,6],[45513,7],[45543,8],[45572,9],[45602,10],[45632,11],[45661,12],[45691,1],[45720,2],[45749,3],[45779,4],[45808,5],[45838,6],[45867,7],[45897,8],[45926,9],[45956,10],[45986,11],[46016,12],[46045,1],[46075,2],[46104,3],[46134,4],[46163,-4],[46192,5],[46222,6],[46251,7],[46280,8],[46310,9],[46340,10],[46370,11],[46399,12],[46429,1],[46459,2],[46488,3],[46518,4],[46547,5],[46576,6],[46605,7],[46635,8],[46664,9],[46694,10],[46724,11],[46753,12],[46783,1],[46813,2],[46843,3],[46872,4],[46902,5],[46931,6],[46960,7],[46989,8],[47019,9],[47048,10],[47078,11],[47107,12],[47137,1],[47167,2],[47197,-2],[47226,3],[47256,4],[47285,5],[47315,6],[47344,7],[47373,8],[47403,9],[47432,10],[47462,11],[47491,12],[47521,1],[47551,2],[47580,3],[47610,4],[47640,5],[47669,6],[47699,7],[47728,8],[47758,9],[47787,10],[47816,11],[47846,12],[47875,1],[47905,2],[47935,3],[47964,4],[47994,5],[48023,6],[48053,7],[48083,-7],[48112,8],[48142,9],[48171,10]];
+const fullMoons=new Set([-452,-422,-392,-362,-333,-303,-273,-244,-215,-185,-156,-127,-97,-68,-38,-8,21,51,81,110,140,169,199,228,257,287,316,346,375,405,435,465,494,524,553,583,612,641,671,700,730,759,789,819,848,878,908,937,967,996,1025,1055,1084,1114,1143,1173,1202,1232,1262,1291,1321,1350,1380,1409,1439,1468,1498,1527,1557,1586,1616,1645,1675,1705,1734,1764,1793,1823,1852,1882,1911,1941,1970,1999,2029,2059,2088,2118,2148,2177,2207,2236,2266,2295,2325,2354,2383,2413,2442,2472,2502,2532,2561,2591,2621,2650,2679,2709,2738,2767,2797,2826,2856,2886,2915,2945,2975,3004,3034,3063,3093,3122,3151,3181,3210,3240,3269,3299,3329,3359,3388,3418,3447,3477,3506,3535,3565,3594,3624,3653,3683,3713,3742,3772,3802,3831,3861,3890,3919,3949,3978,4008,4037,4067,4096,4126,4156,4185,4215,4244,4274,4303,4333,4362,4392,4421,4451,4480,4510,4539,4569,4599,4628,4658,4687,4717,4746,4776,4805,4835,4864,4894,4923,4953,4982,5012,5042,5071,5101,5130,5160,5189,5219,5248,5277,5307,5336,5366,5396,5426,5455,5485,5514,5544,5573,5603,5632,5661,5691,5720,5750,5780,5809,5839,5869,5898,5928,5957,5987,6016,6045,6075,6104,6134,6163,6193,6223,6253,6282,6312,6341,6371,6400,6429,6459,6488,6517,6547,6577,6607,6636,6666,6696,6725,6755,6784,6813,6843,6872,6901,6931,6961,6990,7020,7050,7080,7109,7139,7168,7197,7227,7256,7285,7315,7345,7374,7404,7434,7463,7493,7522,7552,7581,7611,7640,7670,7699,7729,7758,7788,7817,7847,7877,7906,7936,7965,7995,8024,8054,8083,8113,8142,8171,8201,8231,8260,8290,8320,8349,8379,8408,8438,8467,8497,8526,8555,8585,8614,8644,8674,8703,8733,8763,8792,8822,8851,8881,8910,8939,8969,8998,9028,9057,9087,9117,9147,9176,9206,9235,9265,9294,9323,9353,9382,9411,9441,9471,9501,9530,9560,9590,9619,9649,9678,9707,9737,9766,9795,9825,9855,9884,9914,9944,9974,10003,10033,10062,10091,10121,10150,10179,10209,10239,10268,10298,10328,10357,10387,10416,10446,10475,10505,10534,10563,10593,10622,10652,10682,10711,10741,10771,10800,10830,10859,10889,10918,10948,10977,11006,11036,11066,11095,11125,11154,11184,11214,11243,11273,11302,11332,11361,11391,11420,11449,11479,11508,11538,11568,11597,11627,11657,11686,11716,11745,11775,11804,11833,11863,11892,11922,11951,11981,12011,12041,12070,12100,12129,12159,12188,12217,12247,12276,12305,12335,12365,12395,12424,12454,12484,12513,12543,12572,12601,12631,12660,12689,12719,12749,12778,12808,12838,12868,12897,12927,12956,12985,13015,13044,13073,13103,13132,13162,13192,13222,13251,13281,13311,13340,13369,13399,13428,13457,13487,13516,13546,13576,13606,13635,13665,13694,13724,13753,13783,13812,13841,13871,13900,13930,13960,13989,14019,14049,14078,14108,14137,14167,14196,14225,14255,14284,14314,14343,14373,14403,14432,14462,14491,14521,14551,14580,14610,14639,14668,14698,14727,14757,14786,14816,14846,14875,14905,14935,14964,14994,15023,15053,15082,15111,15141,15170,15200,15229,15259,15289,15318,15348,15378,15407,15437,15466,15495,15525,15554,15583,15613,15643,15672,15702,15732,15762,15791,15821,15850,15879,15909,15938,15967,15997,16026,16056,16086,16116,16146,16175,16205,16234,16263,16293,16322,16351,16381,16410,16440,16470,16500,16529,16559,16588,16618,16647,16677,16706,16735,16765,16794,16824,16854,16883,16913,16943,16972,17002,17031,17061,17090,17119,17149,17178,17208,17237,17267,17297,17326,17356,17386,17415,17445,17474,17503,17533,17562,17592,17621,17651,17680,17710,17740,17769,17799,17828,17858,17888,17917,17946,17976,18005,18035,18064,18094,18123,18153,18183,18212,18242,18272,18301,18331,18360,18389,18419,18448,18477,18507,18537,18566,18596,18626,18656,18685,18715,18744,18773,18803,18832,18861,18891,18920,18950,18980,19010,19039,19069,19099,19128,19157,19187,19216,19245,19275,19304,19334,19364,19394,19423,19453,19483,19512,19541,19571,19600,19629,19659,19688,19718,19748,19777,19807,19837,19866,19896,19925,19955,19984,20013,20043,20072,20102,20131,20161,20191,20220,20250,20280,20309,20339,20368,20397,20427,20456,20486,20515,20545,20575,20604,20634,20663,20693,20722,20752,20781,20811,20840,20870,20899,20929,20958,20988,21017,21047,21077,21106,21136,21165,21195,21224,21254,21283,21313,21342,21372,21401,21431,21460,21490,21520,21549,21579,21609,21638,21667,21697,21726,21755,21785,21814,21844,21874,21904,21933,21963,21993,22022,22051,22081,22110,22139,22169,22198,22228,22258,22288,22317,22347,22377,22406,22435,22465,22494,22523,22553,22582,22612,22642,22671,22701,22731,22760,22790,22819,22849,22878,22907,22937,22966,22996,23025,23055,23085,23115,23144,23174,23203,23233,23262,23291,23321,23350,23380,23409,23439,23469,23498,23528,23558,23587,23616,23646,23675,23705,23734,23764,23793,23823,23852,23882,23912,23941,23971,24000,24030,24059,24089,24118,24148,24177,24207,24236,24266,24295,24325,24355,24384,24414,24443,24473,24502,24532,24561,24591,24620,24649,24679,24709,24738,24768,24798,24827,24857,24886,24916,24945,24975,25004,25033,25063,25092,25122,25152,25182,25211,25241,25270,25300,25329,25359,25388,25417,25447,25476,25506,25535,25565,25595,25625,25654,25684,25713,25743,25772,25801,25831,25860,25890,25919,25949,25979,26009,26038,26068,26097,26127,26156,26185,26215,26244,26274,26303,26333,26363,26392,26422,26452,26481,26511,26540,26569,26599,26628,26658,26687,26717,26746,26776,26806,26835,26865,26894,26924,26953,26983,27012,27042,27071,27101,27130,27160,27189,27219,27249,27278,27308,27337,27367,27396,27426,27455,27485,27514,27544,27573,27603,27632,27662,27692,27721,27751,27780,27810,27839,27869,27898,27927,27957,27986,28016,28046,28076,28105,28135,28164,28194,28223,28253,28282,28311,28341,28370,28400,28429,28459,28489,28519,28548,28578,28607,28637,28666,28695,28725,28754,28784,28813,28843,28873,28903,28932,28962,28991,29021,29050,29079,29109,29138,29167,29197,29227,29257,29286,29316,29346,29375,29405,29434,29463,29493,29522,29551,29581,29611,29640,29670,29700,29730,29759,29788,29818,29847,29877,29906,29935,29965,29995,30024,30054,30084,30113,30143,30172,30202,30231,30261,30290,30320,30349,30379,30408,30438,30467,30497,30527,30556,30586,30615,30645,30674,30704,30733,30763,30792,30821,30851,30881,30910,30940,30970,30999,31029,31058,31088,31117,31147,31176,31205,31235,31264,31294,31324,31353,31383,31413,31442,31472,31501,31531,31560,31589,31619,31648,31678,31707,31737,31767,31797,31826,31856,31885,31915,31944,31973,32003,32032,32061,32091,32121,32151,32180,32210,32240,32269,32299,32328,32357,32386,32416,32445,32475,32505,32534,32564,32594,32624,32653,32683,32712,32741,32771,32800,32829,32859,32889,32918,32948,32978,33007,33037,33066,33096,33125,33155,33184,33213,33243,33272,33302,33332,33361,33391,33421,33450,33480,33509,33539,33568,33597,33627,33656,33686,33715,33745,33775,33804,33834,33864,33893,33923,33952,33982,34011,34040,34070,34099,34129,34158,34188,34218,34247,34277,34307,34336,34366,34395,34425,34454,34483,34513,34542,34572,34601,34631,34661,34691,34720,34750,34779,34809,34838,34867,34897,34926,34955,34985,35015,35045,35074,35104,35134,35163,35193,35222,35251,35280,35310,35339,35369,35399,35428,35458,35488,35518,35547,35577,35606,35635,35664,35694,35723,35753,35782,35812,35842,35872,35901,35931,35961,35990,36019,36049,36078,36107,36137,36166,36196,36226,36255,36285,36315,36344,36374,36403,36433,36462,36491,36521,36550,36580,36610,36639,36669,36698,36728,36758,36787,36817,36846,36875,36905,36934,36964,36993,37023,37053,37082,37112,37141,37171,37201,37230,37260,37289,37318,37348,37377,37407,37436,37466,37495,37525,37555,37584,37614,37644,37673,37703,37732,37761,37791,37820,37850,37879,37909,37939,37968,37998,38028,38057,38087,38116,38145,38175,38204,38233,38263,38293,38322,38352,38382,38412,38441,38471,38500,38529,38558,38588,38617,38647,38676,38706,38736,38766,38795,38825,38855,38884,38913,38943,38972,39001,39031,39060,39090,39120,39150,39179,39209,39238,39268,39297,39327,39356,39385,39415,39444,39474,39504,39533,39563,39593,39622,39652,39681,39711,39740,39769,39799,39828,39858,39887,39917,39947,39976,40006,40036,40065,40095,40124,40153,40183,40212,40242,40271,40301,40330,40360,40390,40419,40449,40478,40508,40538,40567,40596,40626,40655,40685,40714,40744,40773,40803,40833,40862,40892,40922,40951,40980,41010,41039,41069,41098,41127,41157,41187,41216,41246,41276,41306,41335,41365,41394,41423,41452,41482,41511,41541,41570,41600,41630,41660,41689,41719,41749,41778,41807,41837,41866,41895,41925,41954,41984,42014,42044,42073,42103,42132,42162,42191,42221,42250,42279,42309,42338,42368,42398,42427,42457,42487,42516,42546,42575,42605,42634,42663,42693,42722,42752,42781,42811,42841,42870,42900,42930,42959,42988,43018,43047,43077,43106,43136,43165,43195,43224,43254,43284,43313,43343,43372,43402,43431,43461,43490,43520,43549,43579,43608,43638,43667,43697,43727,43756,43786,43815,43845,43874,43904,43933,43963,43992,44022,44051,44081,44110,44140,44170,44199,44229,44258,44288,44317,44347,44376,44405,44435,44464,44494,44524,44554,44583,44613,44643,44672,44701,44730,44760,44789,44819,44848,44878,44908,44938,44967,44997,45026,45056,45085,45115,45144,45173,45203,45232,45262,45291,45321,45351,45381,45410,45440,45469,45499,45528,45557,45587,45616,45646,45675,45705,45735,45765,45794,45824,45853,45883,45912,45941,45971,46000,46030,46059,46089,46119,46148,46178,46208,46237,46266,46296,46325,46355,46384,46414,46443,46473,46502,46532,46562,46591,46621,46650,46680,46709,46739,46768,46798,46827,46857,46886,46916,46945,46975,47005,47034,47064,47093,47123,47152,47182,47211,47241,47270,47299,47329,47359,47388,47418,47448,47477,47507,47536,47566,47595,47625,47654,47683,47713,47742,47772,47802,47832,47861,47891,47920,47950,47979,48009,48038,48067,48097,48126,48156,48185,48215,48245,48275,48304,48334,48363,48393,48422,48451,48481,48510,48540,48569]);
+
+;
+// Gregorian day numbers, lunar lookup, holiday rules and initial view state.
+const unit = 86400000,
+  day = (y, m, d) => Date.UTC(y, m, d) / unit,
+  date = (n) => new Date(n * unit),
+  iso = (n) => date(n).toISOString().slice(0, 10),
+  parse = (s) => Date.parse(s) / unit
+const now = () => Math.floor(Date.now() / unit + 7 / 24),
+  year = (n) => date(n).getUTCFullYear(),
+  month = (n) => date(n).getUTCMonth(),
+  dom = (n) => date(n).getUTCDate(),
+  dow = (n) => (n + 3) % 7,
+  ordinal = (n) => n - day(year(n), 0, 1) + 1
+const months =
+    'January February March April May June July August September October November December'.split(
+      ' ',
+    ),
+  week = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ')
+const pad = (n) => String(n).padStart(2, '0'),
+  fmt = (n) => months[month(n)].slice(0, 3) + ' ' + dom(n)
+// Month starts are integer UTC day indices adjusted to Vietnam time. Negative months are leap months.
+function lunar(n) {
+  const [start, m] = lunarMonths.findLast((x) => x[0] <= n)
+  return [n - start + 1, Math.abs(m) + (m < 0 ? 'L' : '')]
+}
+let selected = now(),
+  view = 'Year',
+  zoom = 100,
+  items = [],
+  events = [],
+  inbox = false,
+  token = '',
+  generation = 0
+const layers = { Lunar: true, 'Day of year': true, Workload: true }
+const holidayGroups = ['Vietnam', 'International', 'Vietnam breaks']
+for (const group of holidayGroups) layers[group] ??= true
+// Only accept known display preferences. Never interpolate arbitrary storage keys into HTML.
+try {
+  const prefs = JSON.parse(localStorage.timeAnchorLayers || '{}')
+  for (const k of Object.keys(layers)) if (typeof prefs[k] === 'boolean') layers[k] = prefs[k]
+} catch {}
+let rules = {},
+  holidayError = false
+function easter(y) {
+  // Gregorian computus (Meeus/Jones/Butcher)
+  const a = y % 19,
+    b = Math.floor(y / 100),
+    c = y % 100
+  const h =
+    (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7
+  const t = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114
+  return day(y, Math.floor(t / 31) - 1, (t % 31) + 1)
+}
+// Match recurring rules and dated exceptions without creating database entries.
+function holidays(n) {
+  const y = year(n),
+    s = iso(n),
+    [l, m] = lunar(n),
+    out = []
+  for (const group of holidayGroups) {
+    for (const r of rules[group] || []) {
+      if (!layers[group] && !(r.shared && layers.International)) continue
+      if (y < r.from || y > r.to) continue
+      let hit =
+        r.solar === s.slice(5) ||
+        r.lunar === pad(m) + '-' + pad(l) ||
+        (r.date && s >= r.date && s <= (r.through || r.date)) ||
+        (r.easter && n === easter(y))
+      if (r.weekday) {
+        const [mo, w, k] = r.weekday,
+          first = day(y, mo - 1, 1),
+          last = day(y, mo, 0)
+        const target =
+          k === 'last'
+            ? last - ((dow(last) - (w - 1) + 7) % 7)
+            : first + ((w - 1 - dow(first) + 7) % 7) + 7 * (k - 1)
+        hit = n === target + (r.offset || 0)
+      }
+      if (hit)
+        out.push({
+          group: r.shared ? 'Vietnam & International' : group,
+          name: r.name,
+          short: r.short || (group === 'Vietnam breaks' ? 'Break' : r.name),
+        })
+    }
+  }
+  return out
+}
+
+;
+// Calendar rails, header, date grid and workload indicators.
+function rail(first, rows, cols, start, end, right) {
+  let html = '<div class="rail ' + (right ? 'right' : 'left') + '">'
+  const rowMonth = (r) =>
+    month(Math.min(end - 1, Math.max(start, first + r * cols + (right ? cols - 1 : 0))))
+  for (let r = 0; r < rows;) {
+    const m = rowMonth(r),
+      begin = r++
+    while (r < rows && rowMonth(r) === m) r++
+    html +=
+      '<button class="label" data-act="period-' +
+      m +
+      '" aria-label="' +
+      (view === 'Year' ? 'Open ' + months[m] : 'Return to year') +
+      '" title="' +
+      months[m] +
+      '" style="grid-row:span ' +
+      (r - begin) +
+      '"><span>' +
+      months[m].slice(0, 3) +
+      '</span></button>'
+  }
+  return html + '</div>'
+}
+// Astronomical phases and lunar day 15 can overlap. Preserve both markers.
+function moonMark(n, l) {
+  const full = fullMoons.has(n)
+  return {
+    label: [l === 1 ? 'New moon' : '', full ? 'Full moon' : '', l === 15 ? 'Lunar day 15' : '']
+      .filter(Boolean)
+      .join(' · '),
+    symbol: (l === 1 ? '○' : '') + (full ? '●' : '') + (l === 15 ? '◇' : ''),
+  }
+}
+const drafts = new Map()
+const mobile = () => innerWidth <= 850
+
+// Keep the overview's short snippets, but prepare the complete agenda for expanded cells.
+// Multi-day titles repeat so a day can be read without scrolling back to the start.
+function dayAgenda(holidays, spans, entries, stamp) {
+  if (!holidays.length && !spans.length && !entries.length) return ''
+  const lines = holidays.map((h) => `<div class="holidayName">${esc(h.name)}</div>`)
+  for (const i of spans) {
+    const edges = (i.stamp === stamp ? ' starts' : '') + (i.until_date === stamp ? ' ends' : '')
+    lines.push(`<div class="spanTitle${edges}">${googleMark(i)}${esc(i.body)}</div>`)
+  }
+  for (const i of entries) {
+    const mark = i.kind === 'google' ? '◆' : i.kind === 'note' ? '·' : i.done ? '✓' : '□'
+    lines.push(
+      `<div ${dragAttr(i)} class="lineItem ${i.kind}${i.done ? ' done' : ''}"><span>${mark}</span><span>${googleMark(i)}${esc(i.body)}</span></div>`,
+    )
+  }
+  return '<div class="agenda">' + lines.join('') + '</div>'
+}
+
+// Zoom changes layout only. Do not recreate the year's buttons or the day editor per frame.
+const minZoom = 25,
+  maxZoom = 400,
+  readingZoom = 125
+function sizeGrid() {
+  const grid = $('#grid'),
+    sc = $('#scroll')
+  const annual = view === 'Year',
+    cols = Number(grid.dataset.cols)
+  const rails = mobile() ? 60 : 84
+  const base = Math.max(mobile() ? 39 : 49, (sc.clientWidth - rails) / cols)
+  const extra = Math.max(0, zoom - 100)
+  // Make room for the date heading at the first step, then favor vertical growth.
+  const width =
+    base +
+    Math.min(extra, 25) * 2.1 +
+    Math.min(25, Math.max(0, extra - 25)) * 1.4 +
+    Math.max(0, extra - 50) * 0.94
+  // Preserve compact zoom levels. Busy weeks can still exceed this minimum.
+  const room = Math.min(1, Math.max(0, (zoom - 75) / 25))
+  const listSpace = (annual ? 28 : 16) * room + extra * 0.22
+  const usable = Math.max(160, sc.clientWidth - rails - 2)
+  const height =
+    annual && zoom === minZoom
+      ? Math.max(14, Math.floor((sc.clientHeight - 36) / Number(grid.dataset.rows)))
+      : Math.round(((annual ? 86 : 116) * zoom) / 100 + listSpace)
+  grid.classList.toggle('tiny', zoom <= 50)
+  grid.classList.toggle('small', zoom > 50 && zoom < 95)
+  grid.classList.toggle('reading', zoom >= readingZoom)
+  grid.style.setProperty('--height', height + 'px')
+  // Reserve the bottom count and any overlapping event lanes in overview mode.
+  for (let lanes = 0; lanes <= 2; lanes++) {
+    const lines = Math.max(0, Math.floor((height - 60 - lanes * 18) / 17))
+    grid.style.setProperty('--preview-' + lanes, lines * 17 + 'px')
+  }
+  grid.style.setProperty('--entry-size', Math.min(15, 11 + extra * 0.04) + 'px')
+  grid.style.minWidth = Math.floor(cols * Math.min(width, usable) + rails) + 'px'
+  // Older mobile engines lack subgrid. Match merged labels to measured week heights there.
+  if (!CSS.supports('grid-template-rows', 'subgrid')) {
+    const heights = Array.from(grid.querySelectorAll('.matrix .row'), (r) => r.offsetHeight)
+    for (const rail of grid.querySelectorAll('.rail')) {
+      let index = 0
+      for (const label of rail.children) {
+        const span = Number(label.style.gridRowStart.split(' ').pop())
+        label.style.height = heights.slice(index, index + span).reduce((a, b) => a + b, 0) + 'px'
+        index += span
+      }
+    }
+  }
+  $('[data-act=reset]').textContent = zoom + '%'
+  $('[data-act=zoomout]').disabled = zoom === minZoom
+  $('[data-act=zoomin]').disabled = zoom === maxZoom
+  const fit = $('[data-act=fit]')
+  if (fit) {
+    fit.textContent = zoom === minZoom ? 'Expand' : 'Fit year'
+    fit.setAttribute('aria-label', fit.textContent)
+  }
+}
+// Create persistent containers once so scrolling and dialogs survive re-renders.
+function shell() {
+  main.innerHTML = `<header><button type="button" data-act="rename" aria-label="Rename product" title="Rename product">${brand()}</button><span id="clock"></span><div class="spacer"></div>
+ ${preview ? '<small>LOCAL PREVIEW</small>' : ''}
+ ${btn('theme', 'sun', 'Switch theme')}${btn('search', 'search', 'Find entries')}${btn('google', icon('calendar') + '<span>Google Calendar</span>', 'Google Calendar')}${preview ? '' : btn('password', 'lock', 'Change planner password') + btn('logout', 'logout', 'Sign out')}</header>
+ <section class="toolbar"><div class="period">${btn('prev', 'left', 'Previous period')}<button data-act="jump"></button>${btn('next', 'right', 'Next period')}${btn('today', 'Today')}</div>
+<button data-act="summary" title="Outlook and recap" aria-label="Summary">Σ<span>Summary</span></button>
+ <div class="tools">${btn('zoomout', 'minus', 'Zoom out')}${btn('reset', '100%', 'Reset zoom')}${btn('zoomin', 'plus', 'Zoom in')}${btn('layers', icon('layers') + '<span>Layers</span>', 'Calendar layers')}</div></section>
+ <section class="desk"><article><div id="scroll"><div id="grid"></div></div><footer><div id="stats"></div><button id="live" data-act="refresh" aria-live="polite"></button><button data-act="details">Details</button></footer></article><aside></aside></section>`
+  function tick() {
+    const d = new Date(Date.now() + (unit * 7) / 24)
+    $('#clock').textContent =
+      week[d.getUTCDay() === 0 ? 6 : d.getUTCDay() - 1].slice(0, 3) +
+      ' ' +
+      fmt(now()) +
+      ' · ' +
+      d.toISOString().slice(11, 19) +
+      ' ICT'
+  }
+  tick()
+  setInterval(tick, 1000)
+}
+// Keep server order intact for inserts. Sort only the displayed copy.
+const ordered = (rows) => [...rows].sort((a, b) => (a.sort_key ?? -a.id) - (b.sort_key ?? -b.id))
+const bucket = (s) =>
+  [...events, ...ordered(items)].filter(
+    (i) => i.stamp === s || (i.kind === 'event' && s && i.stamp < s && s <= i.until_date),
+  )
+// Rebuild only the visible period. Clipping ranges keeps long events inexpensive.
+function render(center = false, remote = false) {
+  const y = year(selected),
+    m = month(selected),
+    annual = view === 'Year'
+  const cols = view === 'Month' || mobile() ? 7 : 14
+  let start = annual ? day(y, 0, 1) : day(y, m, 1)
+  let end = annual ? day(y + 1, 0, 1) : day(y, m + 1, 1)
+  const first = start - dow(start),
+    rows = Math.ceil((end - first) / cols)
+  const grid = $('#grid'),
+    sc = $('#scroll')
+  $('[data-act=jump]').textContent = annual ? y : months[m].slice(0, 3) + ' ' + y
+  grid.className = view + (cols === 14 ? ' twoWeeks' : '')
+  grid.dataset.cols = cols
+  grid.dataset.rows = rows
+  grid.style.setProperty('--cols', cols)
+  grid.style.setProperty('--rows', rows)
+  // Index each visible day once. Notes and finished tasks do not increase workload.
+  const byDate = new Map()
+  for (const i of [...events, ...ordered(items)]) {
+    if (!i.stamp) continue
+    const last = parse(i.until_date || i.stamp)
+    for (let n = Math.max(start, parse(i.stamp)); n < end && n <= last; n++) {
+      if (!byDate.has(n)) byDate.set(n, [])
+      byDate.get(n).push(i)
+    }
+  }
+  const cap = '<small>MO</small>'
+  let html =
+    '<div class="head row">' +
+    cap +
+    Array.from({ length: cols }, (_, i) => '<small>' + week[i % 7].slice(0, 3) + '</small>').join(
+      '',
+    ) +
+    cap +
+    '</div>'
+  html += '<section class="matrix">' + rail(first, rows, cols, start, end, false) + '<div>'
+  for (let r = 0; r < rows; r++) {
+    const base = first + r * cols
+    html += '<div class="row">'
+    for (let j = 0; j < cols; j++) {
+      const n = base + j,
+        d = dom(n),
+        s = iso(n)
+      if (n < start || n >= end || year(n) > 2100 || year(n) < 1970) {
+        html += '<div class="blank"></div>'
+        continue
+      }
+      const [l, lm] = lunar(n),
+        entries = byDate.get(n) || [],
+        load = entries.filter((i) => !i.done && i.kind !== 'note').length
+      const daysOff = holidays(n),
+        { label: phase, symbol } = moonMark(n, l)
+      const localEvents = entries.filter((i) => i.kind === 'event')
+      const regular = entries.filter((i) => i.kind !== 'event')
+      const titles = [
+        phase,
+        ...daysOff.map((h) => h.name),
+        ...localEvents.map((i) => i.body),
+      ].filter(Boolean)
+      const cls = [
+        'cell',
+        month(n) % 2 ? 'odd' : '',
+        phase ? 'moonDay' : '',
+        daysOff.length ? 'holiday' : '',
+        selected === n ? 'chosen' : '',
+        n === now() ? 'today' : '',
+        layers.Workload ? 'busy' + Math.min(3, load) : '',
+      ].join(' ')
+      html += `<button class="${cls}" data-n="${n}" title="${week[dow(n)]}, ${fmt(n)} · Day ${ordinal(n)} · Lunar ${l}/${lm} · ${load} open ${esc(titles.join(' · '))}">
+ <div class="numbers"><b>${d}</b><span class="monthTag">${months[month(n)].slice(0, 3)}</span>${layers['Day of year'] ? '<em>' + String(ordinal(n)).padStart(3, '0') + '</em>' : ''}</div>
+ <div class="lunar ${phase ? 'phase' : ''}">${symbol}${symbol && layers.Lunar ? ' ' : ''}${layers.Lunar ? (l === 1 ? '1/' + lm : l) : ''}</div>
+ <div class="snips">${daysOff.length ? '<div class="holidayName">' + esc(annual ? daysOff[0].short : daysOff[0].name) + '</div>' : ''}${regular
+   .slice(0, annual ? 3 : 4)
+   .map(
+     (i) =>
+       `<div ${dragAttr(i)} class="${i.done ? 'done' : ''}">${i.kind === 'note' ? '·' : i.done ? '✓' : i.kind === 'google' ? '◆' : '□'} ${googleMark(i)}${esc(i.body)}</div>`,
+   )
+   .join('')}</div>
+ ${localEvents
+   .slice(0, annual ? 1 : 2)
+   .map(
+     (i, k) =>
+       `<div class="band ${i.stamp === s ? 'begin' : ''} ${i.until_date === s ? 'end' : ''} lane${k}">${i.stamp === s || j === 0 || n === start ? googleMark(i) + esc(i.body) : '─'}</div>`,
+   )
+   .join('')}
+ ${entries.length ? '<i>' + (entries.length > 1 ? entries.length : '') + '</i>' : ''}
+ ${dayAgenda(daysOff, localEvents, regular, s)}</button>`
+    }
+    html += '</div>'
+  }
+  html += '</div>' + rail(first, rows, cols, start, end, true) + '</section>'
+  grid.innerHTML = html
+  const count = end - start,
+    open = items.filter(
+      (i) => i.kind === 'task' && !i.done && parse(i.stamp) >= start && parse(i.stamp) < end,
+    ).length
+  $('#stats').innerHTML =
+    `<span>${count} days · ${open} open tasks</span>${annual ? btn('fit', zoom === 25 ? 'Expand' : 'Fit year') : ''}${layers.Workload ? '<span class="legend">Load <u class="busy1"></u>1 <u class="busy2"></u>2 <u class="busy3"></u>3+</span>' : ''}`
+  sizeGrid()
+  if (!remote) panel()
+  else {
+    // Leave the live form and caret intact while updating the list above it.
+    const rows = bucket(inbox ? null : iso(selected))
+    $('.entries').innerHTML =
+      '<small>Entries / ' + pad(rows.length) + '</small>' + (list(rows) || '<p>No entries yet.</p>')
+    $('[data-act=inbox]').textContent = 'Inbox · ' + bucket(null).length
+    if (modal.open && $('#results')) $('dialog input').oninput()
+  }
+  if (center) {
+    const el = $('.chosen')
+    sc.scrollTop =
+      annual || zoom >= readingZoom
+        ? el.offsetTop - Math.max(36, (sc.clientHeight - el.offsetHeight) * 0.4)
+        : 0
+    sc.scrollLeft = el.offsetLeft - sc.clientWidth * 0.5
+  }
+}
+
+;
+// Day panel, undated inbox, edit dialog, search and persistence.
+function list(rows, showDate = false) {
+  return rows
+    .map(
+      (
+        i,
+      ) => `<div class="item">${!showDate && i.stamp && dragAttr(i) ? `<span class="grip" ${dragAttr(i)} title="Hold to move">⠿</span>` : ''}
+ ${i.kind === 'task' ? '<input aria-label="Complete task" type="checkbox" data-id="' + i.id + '" ' + (i.done ? 'checked' : '') + '>' : i.kind === 'event' ? '▬' : i.kind === 'google' ? '◆' : '✎'}
+ <button data-act="${i.kind === 'google' ? 'event' : 'edit'}-${i.id}" class="${i.done ? 'done' : ''}">${i.kind === 'event' ? '<small>' + esc(i.stamp) + ' → ' + esc(i.until_date) + '</small>' : showDate ? '<small>' + esc(i.stamp || 'Inbox') + '</small>' : ''}${googleMark(i)}${esc(i.body)}</button></div>`,
+    )
+    .join('')
+}
+// Local event ends are inclusive. Google export converts the end to exclusive.
+function eventDates(start, end) {
+  return `<div class="range"><label>Start<input type="date" name="stamp" required min="1970-01-01" max="2100-12-31" value="${esc(start)}"></label><label>End (inclusive)<input name="until_date" required type="date" min="${start}" max="2100-12-31" value="${esc(end)}"></label></div>`
+}
+function bindDates(f) {
+  f.stamp.oninput = () => {
+    f.until_date.min = f.stamp.value
+    if (f.until_date.value < f.stamp.value) f.until_date.value = f.stamp.value
+  }
+}
+// Recreate the selected day or inbox and reapply the temporary draft for that date.
+function panel() {
+  const observed = inbox ? [] : holidays(selected)
+  const y = year(selected),
+    days = day(y + 1, 0, 1) - day(y, 0, 1),
+    [l, lm] = lunar(selected),
+    rows = bucket(inbox ? null : iso(selected))
+  $('aside').innerHTML =
+    `<div class="tabs">${btn('day', 'Day plan')}${btn('inbox', 'Inbox · ' + bucket(null).length)}${btn('hide', 'close', 'Close day plan')}</div>
+ <div class="detail">${
+   inbox
+     ? '<small>UNDATED</small><h2>Inbox</h2>'
+     : `
+ <small>${week[dow(selected)]}${selected === now() ? ' · Today' : ''}</small>
+ <h2>${dom(selected)} ${months[month(selected)]} <span>${y}</span></h2>
+ <div class="meta">${icon('moon')} Lunar ${l}/${lm} <span>Day ${ordinal(selected)}/${days}</span></div>
+ <div class="phase moonDetail">${moonMark(selected, l).label}</div>
+ <progress value="${ordinal(selected)}" max="${days}"></progress>`
+ }
+ ${holidayError ? '<output>Cannot load holidays.json. Check the file and reload.</output>' : ''}
+ ${observed.length ? '<section class="observed"><small>Holidays & observances</small>' + observed.map((h) => '<div><small>' + esc(h.group) + '</small> ' + esc(h.name) + '</div>').join('') + '</section>' : ''}
+ <div class="entries"><small>Entries / ${pad(rows.length)}</small>${list(rows) || '<p>No entries yet.</p>'}</div>
+ <form id="quick"><div class="types"><label><input name="kind" type="radio" value="task" checked>Task</label><label><input name="kind" type="radio" value="note">Note</label>${inbox ? '' : '<label><input name="kind" type="radio" value="event">Event</label>'}</div>
+ ${inbox ? '' : '<fieldset hidden disabled>' + eventDates(iso(selected), iso(selected)) + '</fieldset>'}
+ <textarea name="body" required maxlength="4000" placeholder="Add a task…"></textarea>${inbox ? '' : googleOption()}<button class="primary">${icon('plus')} Add task</button></form>
+ </div>
+ <details class="guide"><summary>Calendar key</summary><div><b>24</b> Gregorian <em>024</em> Day of year</div><div class="phase">○ New moon &nbsp; ● Full moon<br>◇ Lunar day 15</div><div class="holidayName">◥ Holiday &nbsp; <span>▬ Event</span></div></details>`
+  $('[data-act=' + (inbox ? 'inbox' : 'day') + ']').className = 'active'
+  $('#quick').onchange = (e) => {
+    const f = e.currentTarget,
+      k = f.kind.value
+    if (f.stamp)
+      f.querySelector('fieldset').hidden = f.querySelector('fieldset').disabled = k !== 'event'
+    f.body.placeholder = k === 'event' ? 'Event title…' : 'Add a ' + k + '…'
+    f.querySelector('button').innerHTML = icon('plus') + ' Add ' + k
+  }
+  const draftKey = inbox ? 'inbox' : iso(selected),
+    form = $('#quick')
+  const draft = drafts.get(draftKey)
+  if (!inbox) bindDates(form)
+  if (draft && draft.stamp) {
+    form.stamp.value = draft.stamp
+    form.until_date.value = draft.until_date
+    form.stamp.oninput()
+  }
+  if (draft) {
+    if (form.sendGoogle) form.sendGoogle.checked = !!draft.sendGoogle
+    form.body.value = draft.body
+    form.kind.value = draft.kind
+    form.dispatchEvent(new Event('change'))
+  }
+  form.oninput = () =>
+    form.body.value
+      ? drafts.set(draftKey, {
+          sendGoogle: form.sendGoogle?.checked,
+          body: form.body.value,
+          kind: form.kind.value,
+          stamp: form.stamp?.value,
+          until_date: form.until_date?.value,
+        })
+      : drafts.delete(draftKey)
+  $('#quick').onsubmit = (e) => {
+    e.preventDefault()
+    const f = e.target
+    if (f.body.value.trim())
+      save(
+        {
+          stamp: inbox ? null : f.kind.value === 'event' ? f.stamp.value : iso(selected),
+          until_date: f.kind.value === 'event' ? f.until_date.value : null,
+          kind: f.kind.value,
+          body: f.body.value.trim(),
+          done: 0,
+        },
+        'save',
+        draftKey,
+        f.sendGoogle?.checked,
+      )
+  }
+}
+function pop(title, html) {
+  modal.innerHTML = `<div class="top"><h3>${title}</h3>${btn('close', 'close', 'Close')}</div>${html}`
+  modal.showModal()
+}
+// Navigate without losing the current zoom.
+function go(n, open = false) {
+  if (!Number.isFinite(n) || year(n) < 1970 || year(n) > 2100) return
+  selected = n
+  inbox = false
+  if (open) showDetails(true)
+  render(!open)
+}
+let saving = false
+// Only redraw after server confirmation. Preserve drafts on conflicts or connection errors.
+async function save(data, action = 'save', draftKey, sendGoogle = false) {
+  if (saving) return
+  // An open editor still refers to its original version, even after a remote update.
+  if (
+    modal.open &&
+    $('#edit') &&
+    data.id &&
+    JSON.stringify(items.find((i) => i.id === data.id)) !== $('#edit').dataset.original
+  )
+    return alert('This entry changed on another device. Copy your draft and reopen the entry.')
+  // Reserve a tab during the user gesture. Only navigate after a successful save.
+  let tab = null
+  if (sendGoogle) {
+    if (!data.stamp) return alert('Choose a date for Google Calendar.')
+    data.gcal = 'P:' + data.stamp
+    try {
+      tab = window.open('about:blank', '_blank')
+      if (tab) tab.opener = null
+    } catch {
+      tab = null
+    }
+  }
+  saving = true
+  syncEpoch++
+  syncStatus('Saving')
+  try {
+    items = await api(action, data)
+    failedWrite = false
+    syncStatus('Synced')
+    if (action === 'save' && !data.id) drafts.delete(draftKey)
+    modal.close()
+    if (
+      action === 'save' &&
+      data.kind === 'event' &&
+      (iso(selected) < data.stamp || iso(selected) > data.until_date)
+    )
+      go(parse(data.stamp))
+    else render(false, action === 'move')
+  } catch (e) {
+    tab?.close()
+    failedWrite = true
+    syncStatus('Save failed')
+    alert(e.message)
+    panelIfNeeded()
+    return
+  } finally {
+    saving = false
+  }
+  if (sendGoogle) handoff(data.id ? items.find((i) => i.id === data.id) : items[0], tab)
+}
+function panelIfNeeded() {
+  document
+    .querySelectorAll('[data-id]')
+    .forEach((b) => (b.checked = !!items.find((i) => i.id == b.dataset.id)?.done))
+}
+// Keep the original entry ID when moving an item or changing a whole event range.
+function edit(i) {
+  pop(
+    'Edit ' + i.kind,
+    `<form id="edit"><textarea name="body" required maxlength="4000">${esc(i.body)}</textarea>
+ ${i.kind === 'event' ? eventDates(i.stamp, i.until_date) : `<label>Date · clear to move to inbox<input type="date" name="stamp" min="1970-01-01" max="2100-12-31" value="${esc(i.stamp || '')}"></label>`}
+ ${googleEditor(i)}<div class="actions">${btn('delete-' + i.id, 'trash', 'Delete entry')}<button class="primary">Save</button></div></form>`,
+  )
+  $('#edit').dataset.original = JSON.stringify(i)
+  if (i.kind === 'event') bindDates($('#edit'))
+  $('#edit').addEventListener('change', (e) => {
+    const choices = ['confirmGoogle', 'clearGoogle', 'sendGoogle']
+    if (choices.includes(e.target.name) && e.target.checked) {
+      for (const name of choices)
+        if (name !== e.target.name && e.currentTarget[name]) e.currentTarget[name].checked = false
+    }
+  })
+  if ($('#edit').sendGoogle) {
+    const f = $('#edit')
+    const toggle = () => {
+      f.sendGoogle.disabled = !f.stamp.value
+      if (!f.stamp.value) f.sendGoogle.checked = false
+    }
+    f.stamp.addEventListener('input', toggle)
+    toggle()
+  }
+  $('#edit').onsubmit = (e) => {
+    e.preventDefault()
+    const f = e.target
+    if (f.querySelector('.g-delete')) return
+    if (f.body.value.trim())
+      save(
+        {
+          ...i,
+          body: f.body.value.trim(),
+          stamp: f.stamp.value || null,
+          until_date: f.until_date?.value || null,
+          ...(f.clearGoogle?.checked
+            ? { gcal: null }
+            : f.confirmGoogle?.checked
+              ? { gcal: i.gcal.replace('P:', 'A:') }
+              : {}),
+        },
+        'save',
+        undefined,
+        f.sendGoogle?.checked,
+      )
+  }
+}
+// Search local copies. Google results open the provider instead of entering the editor.
+function search() {
+  pop(
+    'Find entries',
+    '<input type="search" autofocus placeholder="Search tasks, notes and events"><div id="results"></div>',
+  )
+  const input = $('dialog input')
+  input.oninput = () => {
+    const hits = [...items, ...events].filter((i) =>
+      i.body.toLowerCase().includes(input.value.toLowerCase()),
+    )
+    $('#results').innerHTML = list(hits, true) || '<p>No matches.</p>'
+  }
+  input.oninput()
+}
+
+// Drag only dated tasks and notes. Event spans retain their own inclusive ranges.
+function dragAttr(i) {
+  return ['task', 'note'].includes(i.kind) && Number.isSafeInteger(i.id)
+    ? `data-move="${i.id}"`
+    : ''
+}
+function enableEntryDrag() {
+  let d,
+    timer,
+    frame,
+    suppress = 0
+  const sc = $('#scroll')
+  function start(target, p, touch) {
+    const el = target.closest('[data-move]')
+    if (!el || saving || modal.open) return
+    const item = items.find((i) => i.id === Number(el.dataset.move))
+    if (!item) return
+    d = { item, rev: revision, x: p.clientX, y: p.clientY, touch }
+    if (touch) timer = setTimeout(activate, 360)
+  }
+  function activate() {
+    if (!d) return
+    d.ghost = document.createElement('div')
+    d.ghost.className = 'dragGhost'
+    d.ghost.textContent = d.item.body
+    document.body.append(d.ghost)
+    document.body.classList.add('moving')
+    draw()
+  }
+  function clear() {
+    d.hit?.classList.remove('dropDay')
+    d.marker?.classList.remove('dropBefore', 'dropAfter')
+    d.hit = d.marker = d.dest = null
+  }
+  // Re-hit-test every frame, even when the finger stays still near a border.
+  function draw() {
+    const { x, y } = d
+    const b = sc.getBoundingClientRect(),
+      top = b.top + $('.head').offsetHeight
+    d.ghost.style.left = Math.max(2, Math.min(innerWidth - 180, x - 65)) + 'px'
+    d.ghost.style.top = (y < 70 ? y + 25 : y - 52) + 'px'
+    clear()
+    const el = document.elementFromPoint(x, y)
+    const list = el?.closest('aside .entries')
+    const cell = el?.closest('.cell')
+    if (list || cell) {
+      d.dest = list ? iso(selected) : iso(Number(cell.dataset.n))
+      d.hit = list || cell
+      d.hit.classList.add('dropDay')
+      const nodes = Array.from(d.hit.querySelectorAll('[data-move]')).filter(
+        (n) => n.offsetHeight && Number(n.dataset.move) !== d.item.id,
+      )
+      const before = nodes.find((n) => {
+        const r = n.getBoundingClientRect()
+        return y < r.top + r.height / 2
+      })
+      d.before = before ? Number(before.dataset.move) : null
+      d.marker = before || nodes.at(-1)
+      d.marker?.classList.add(before ? 'dropBefore' : 'dropAfter')
+    }
+    if (!list && x >= b.left && x <= b.right && y >= b.top - 8 && y <= b.bottom + 8) {
+      const speed = (v) => Math.min(12, Math.max(0, (52 - v) / 4))
+      sc.scrollTop += speed(b.bottom - y) - speed(y - top)
+      sc.scrollLeft += speed(b.right - x) - speed(x - b.left)
+    }
+    frame = requestAnimationFrame(draw)
+  }
+  function move(e, p) {
+    if (!d) return
+    if (!d.ghost) {
+      if (Math.hypot(p.clientX - d.x, p.clientY - d.y) < 7) return
+      if (d.touch) return end(false)
+      activate()
+    }
+    if (e.cancelable) e.preventDefault()
+    d.x = p.clientX
+    d.y = p.clientY
+  }
+  function end(commit) {
+    clearTimeout(timer)
+    if (!d) return
+    if (d.ghost) {
+      cancelAnimationFrame(frame)
+      if (commit) {
+        draw()
+        cancelAnimationFrame(frame)
+      }
+      suppress = performance.now() + 400
+      const { dest, before, item, rev } = d
+      clear()
+      d.ghost.remove()
+      document.body.classList.remove('moving')
+      if (commit && dest && rev === revision) {
+        const seq = bucket(item.stamp).filter((i) => i.kind !== 'event')
+        if (dest !== item.stamp || (seq[seq.indexOf(item) + 1]?.id ?? null) !== before)
+          save({ id: item.id, stamp: dest, before }, 'move')
+      }
+    }
+    d = null
+  }
+  document.addEventListener('mousedown', (e) => {
+    if (e.button === 0 && !d && performance.now() > suppress && e.target.closest('[data-move]')) {
+      e.preventDefault()
+      start(e.target, e, false)
+    }
+  })
+  document.addEventListener('mousemove', (e) => {
+    if (d && !d.touch) move(e, e)
+  })
+  document.addEventListener('mouseup', () => {
+    if (d && !d.touch) end(true)
+  })
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      end(false)
+      if (e.touches.length === 1) start(e.target, e.touches[0], true)
+    },
+    { passive: true, capture: true },
+  )
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (d?.touch) move(e, e.touches[0])
+    },
+    { passive: false },
+  )
+  document.addEventListener(
+    'touchend',
+    (e) => {
+      if (d?.touch) {
+        if (d.ghost && e.cancelable) e.preventDefault()
+        end(true)
+      }
+    },
+    { passive: false },
+  )
+  document.addEventListener('touchcancel', () => end(false))
+  document.addEventListener('contextmenu', (e) => {
+    if (d) e.preventDefault()
+  })
+  document.addEventListener(
+    'click',
+    (e) => {
+      if (e.detail && performance.now() < suppress && e.target.closest('.cell,.grip')) {
+        e.stopPropagation()
+        e.preventDefault()
+      }
+    },
+    true,
+  )
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') end(false)
+  })
+  window.addEventListener('blur', () => end(false))
+}
+
+// A plain, serializable snapshot is the boundary for future summary integrations.
+// Recaps describe current task status by scheduled date, not completion timestamps.
+function reportData(period, recap, offset, today = now()) {
+  const span = { month: 1, quarter: 3, year: 12 }[period]
+  const m = Math.floor(month(today) / span) * span + span * offset
+  const start = span ? day(year(today), m, 1) : today - dow(today) + 7 * offset
+  const end = span ? day(year(today), m + span, 1) - 1 : start + 6
+  const from = iso(recap ? start : Math.max(today, start))
+  const to = iso(recap ? Math.min(today, end) : end)
+  const entries = ordered(items)
+    .filter((i) => i.stamp && i.stamp <= to && (i.until_date || i.stamp) >= from)
+    .sort((a, b) => a.stamp.localeCompare(b.stamp))
+    .map((i) => ({
+      date: i.stamp,
+      end: i.until_date || i.stamp,
+      type: i.kind,
+      text: i.body,
+      ...(i.kind === 'task' ? { done: !!i.done } : {}),
+    }))
+  const tasks = entries.filter((i) => i.type === 'task')
+  const done = tasks.filter((t) => t.done).length
+  return {
+    mode: recap ? 'Recap' : 'Outlook',
+    period,
+    from,
+    to,
+    asOf: iso(today),
+    counts: {
+      open: tasks.length - done,
+      done,
+      events: entries.filter((i) => i.type === 'event').length,
+      notes: entries.filter((i) => i.type === 'note').length,
+    },
+    entries,
+  }
+}
+function summaryDialog() {
+  pop(
+    'Summary',
+    `<div id="report">
+    <div class="switches"><button id="ahead">Outlook</button><button id="past">Recap</button></div>
+    <div class="switches">${['Week', 'Month', 'Quarter', 'Year'].map((x) => '<button data-span="' + x.toLowerCase() + '">' + x + '</button>').join('')}</div>
+    <div class="switches"><button id="earlier" aria-label="Previous period">‹</button><strong id="rangeLabel"></strong><button id="later" aria-label="Next period">›</button></div>
+    <div id="figures"></div><p id="insight"></p>
+    <section id="reportRows"></section>
+    <p>By scheduled date · Current task status · Vietnam time</p>
+    <button id="downloadReport">Download JSON</button></div>`,
+  )
+  let period = 'week',
+    recap = false,
+    offset = 0
+  function draw() {
+    const data = reportData(period, recap, offset)
+    $('#ahead').classList.toggle('active', !recap)
+    $('#past').classList.toggle('active', recap)
+    for (const b of document.querySelectorAll('[data-span]'))
+      b.classList.toggle('active', b.dataset.span === period)
+    $('#earlier').disabled = (!recap && offset === 0) || data.from <= '1970-01-01'
+    $('#later').disabled = (recap && offset === 0) || data.to >= '2100-12-31'
+    $('#rangeLabel').textContent = data.from + ' – ' + data.to
+    $('#figures').innerHTML = Object.entries(data.counts)
+      .map(([key, n]) => `<div><b>${n}</b><small>${key}</small></div>`)
+      .join('')
+    const { open, done } = data.counts
+    const next = data.entries.find((i) => i.type === 'event' || (i.type === 'task' && !i.done))
+    $('#insight').textContent = recap
+      ? open + done
+        ? Math.round((done * 100) / (open + done)) + '% of scheduled tasks completed.'
+        : 'No scheduled tasks.'
+      : next
+        ? 'Up next · ' + next.text
+        : 'No open tasks or events.'
+    $('#reportRows').innerHTML =
+      data.entries
+        .map(
+          (i) =>
+            `<div><small>${i.date}${i.end !== i.date ? ' → ' + i.end : ''} · ${i.type === 'task' ? (i.done ? 'Done' : 'Open') : i.type}</small>${esc(i.text)}</div>`,
+        )
+        .join('') || '<p>No dated entries in this period.</p>'
+    $('#reportRows').scrollTop = 0
+    $('#downloadReport').onclick = () => {
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+      )
+      link.download = data.mode + '-' + period + '-' + data.from + '.json'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    }
+  }
+  $('#ahead').onclick = () => {
+    recap = false
+    offset = 0
+    draw()
+  }
+  $('#past').onclick = () => {
+    recap = true
+    offset = 0
+    draw()
+  }
+  $('#earlier').onclick = () => {
+    offset--
+    draw()
+  }
+  $('#later').onclick = () => {
+    offset++
+    draw()
+  }
+  for (const b of document.querySelectorAll('[data-span]'))
+    b.onclick = () => {
+      period = b.dataset.span
+      offset = 0
+      draw()
+    }
+  draw()
+}
+
+;
+// One-way handoff. Opening a template is never proof that Google saved it.
+function googleOption() {
+  return '<label class="option g-option"><input type="checkbox" name="sendGoogle">Add to Google Calendar ↗</label>'
+}
+function googleMark(i) {
+  if (!i.gcal) return ''
+  const added = i.gcal.startsWith('A:')
+  const title = added ? 'Google Calendar · confirmed by you' : 'Google Calendar · not confirmed'
+  return `<span class="g-mark" title="${title}" aria-label="${title}">${added ? 'G✓' : 'G?'}</span> `
+}
+function googlePanel() {
+  pop(
+    'Google Calendar',
+    `<p>Check <b>Add to Google Calendar</b> on a dated entry. Save here, then choose a time and notification in Google and save there.</p>
+  <p>G? means awaiting confirmation. G✓ means you confirmed saving the copy. Edits and deletions are separate.</p>
+  <a class="g-link" href="https://calendar.google.com/calendar/" target="_blank" rel="noopener noreferrer">Open Google Calendar ↗</a>`,
+  )
+}
+function googleDay(i) {
+  const date = i.gcal.slice(2)
+  return `<a class="g-link" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/r/day/${date.split('-').map(Number).join('/')}">Open ${esc(date)} in Google ↗</a>`
+}
+function googleEditor(i) {
+  if (!i.gcal) return googleOption()
+  return `<p>${googleMark(i)} Google copy · changes here stay local.</p>${googleDay(i)}
+    ${i.gcal.startsWith('P:') ? '<label class="option g-option"><input type="checkbox" name="confirmGoogle">I saved it in Google</label>' + (i.stamp ? googleOption() : '') : ''}
+    <label class="option g-option"><input type="checkbox" name="clearGoogle">Clear Google mark only</label>`
+}
+// Calendar uses an exclusive end date for all-day drafts.
+function googleDraft(i) {
+  const dates = (i.stamp + '/' + iso(parse(i.until_date || i.stamp) + 1)).replaceAll('-', '')
+  const text = Array.from(i.body.split('\n')[0]).slice(0, 120).join('')
+  const params = new URLSearchParams({ action: 'TEMPLATE', text, dates })
+  if (text !== i.body) params.set('details', i.body)
+  return 'https://calendar.google.com/calendar/render?' + params
+}
+function handoff(i, tab) {
+  const url = googleDraft(i)
+  let opened = false
+  try {
+    if (tab && !tab.closed) {
+      tab.location.replace(url)
+      opened = true
+    }
+  } catch {
+    /* The manual link below also works when pop-ups are blocked. */
+  }
+  pop(
+    'Saved in ' + esc(productName),
+    `
+    <p>${opened ? 'In Google Calendar, choose' : 'Open the draft below, then choose'} a time and notification. Tap Save there, then return here.</p>
+    <a class="g-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${opened ? 'Reopen draft' : 'Open Google draft'} ↗</a>
+    <p>Did you save the event in Google?</p>
+    <button class="primary" id="confirmCopy">Yes, mark as added</button>
+    <button id="cancelCopy" type="button">No, clear mark</button>
+    <p>Close to decide later. Look for G? on the entry.</p>`,
+  )
+  function mark(value) {
+    if (JSON.stringify(items.find((row) => row.id === i.id)) !== JSON.stringify(i)) {
+      return alert('Entry changed. Reopen the entry to update its Google mark.')
+    }
+    save({ ...i, gcal: value })
+  }
+  $('#confirmCopy').onclick = () => mark('A:' + i.stamp)
+  $('#cancelCopy').onclick = () => mark(null)
+}
+function deleteEntry(id) {
+  const i = items.find((row) => row.id === id)
+  if (!i?.gcal) {
+    if (confirm('Delete this entry?')) save({ id }, 'delete')
+    return
+  }
+  // Keep the original editor for conflict checks and preserve unsaved edits on cancel.
+  const f = $('#edit')
+  if (f.querySelector('.g-delete')) return
+  f.insertAdjacentHTML(
+    'beforeend',
+    `<section class="g-delete"><p>Remove the Google event too? Open the original day and delete the event in Google if you saved it. Deleting here only removes your local entry.</p>
+    ${googleDay(i)}<button type="button" id="localDelete">Delete from ${esc(productName)} only</button>
+    <button type="button" id="keepEntry">Cancel</button></section>`,
+  )
+  f.querySelector('.actions').style.display = 'none'
+  $('#keepEntry').onclick = () => {
+    f.querySelector('.g-delete').remove()
+    f.querySelector('.actions').style.display = ''
+  }
+  $('#localDelete').onclick = () => save({ id }, 'delete')
+  $('#keepEntry').focus()
+}
+
+;
+// Track an actual day, since wrapping entries can change each row's height independently.
+// Pinch uses the midpoint. Buttons prefer the selected day only while it is in view.
+function zoomFocus(point) {
+  const sc = $('#scroll'),
+    bounds = sc.getBoundingClientRect()
+  const top = bounds.top + $('.head').offsetHeight + 2
+  const mid = { x: bounds.left + sc.clientWidth / 2, y: (top + bounds.bottom) / 2 }
+  const selectedCell = $('.chosen')
+  const rect = selectedCell.getBoundingClientRect()
+  const inset = $('.rail')?.offsetWidth || 0
+  const inside =
+    rect.top >= top - 3 &&
+    rect.top < bounds.bottom - 18 &&
+    rect.right > bounds.left + inset &&
+    rect.left < bounds.right - inset
+  if (!point && inside) {
+    return {
+      cell: selectedCell,
+      fx: 0.5,
+      fy: 0,
+      x: mid.x,
+      y: Math.max(top, Math.min(rect.top, top + sc.clientHeight * 0.26)),
+    }
+  }
+  let { x, y } = point || mid
+  x = Math.min(bounds.right - inset - 10, Math.max(bounds.left + inset + 4, x))
+  y = Math.max(top, Math.min(bounds.bottom - 10, y))
+  const cell = document.elementFromPoint(x, y)?.closest('.cell, .blank')
+  if (!cell) return { cell: selectedCell, fx: 0.5, fy: 0, x: mid.x, y: top }
+  const box = cell.getBoundingClientRect()
+  return { cell, x, y, fx: (x - box.left) / box.width, fy: (y - box.top) / box.height }
+}
+
+// At the end of a zoom, move just enough to uncover text behind sticky headers.
+// A very long day may be taller than the screen. Keep its current reading position.
+function revealDay(cell) {
+  if (zoom < readingZoom || !cell.isConnected || !cell.matches('.cell')) return
+  const sc = $('#scroll'),
+    bounds = sc.getBoundingClientRect()
+  const rect = cell.getBoundingClientRect(),
+    rail = $('.rail')?.offsetWidth || 0
+  const left = bounds.left + sc.clientLeft + rail
+  const right = left + sc.clientWidth - 2 * rail
+  const top = bounds.top + sc.clientTop + $('.head').offsetHeight
+  const bottom = bounds.top + sc.clientTop + sc.clientHeight
+  if (rect.left < left) sc.scrollLeft += rect.left - left
+  else if (rect.right > right) sc.scrollLeft += rect.right - right
+  if (rect.height <= bottom - top) {
+    if (rect.top < top) sc.scrollTop += rect.top - top
+    else if (rect.bottom > bottom) sc.scrollTop += rect.bottom - bottom
+  }
+}
+
+function setZoom(value, focus, point = focus) {
+  const next = Math.min(maxZoom, Math.max(minZoom, Math.round(value)))
+  if (next === zoom && point === focus) return
+  const sc = $('#scroll')
+  if (!focus.cell.isConnected) return
+  const entering = next >= readingZoom && zoom < readingZoom
+  zoom = next
+  sizeGrid()
+  const box = focus.cell.getBoundingClientRect()
+  // When first opening a long list, expose the beginning instead of landing halfway through.
+  if (entering && box.height > sc.clientHeight && focus.fy > 0) {
+    focus.fy = Math.min(
+      focus.fy,
+      Math.max(0, point.y - sc.getBoundingClientRect().top - 40) / box.height,
+    )
+  }
+  sc.scrollLeft += box.left + box.width * focus.fx - point.x
+  sc.scrollTop += box.top + box.height * focus.fy - point.y
+}
+
+// Touch listeners stay on the grid. Do not disable page zoom on the rest of the site.
+function enableCalendarZoom() {
+  const sc = $('#scroll')
+  let pinch = null,
+    frame = 0,
+    suppressTapUntil = 0
+  const geometry = ([a, b]) => ({
+    x: (a.clientX + b.clientX) / 2,
+    y: (a.clientY + b.clientY) / 2,
+    distance: Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY)),
+  })
+  function draw() {
+    frame = 0
+    if (pinch) setZoom(pinch.scale * pinch.current.distance, pinch.focus, pinch.current)
+  }
+  function start(e) {
+    if (e.touches.length !== 2 || !Array.from(e.touches).every((t) => sc.contains(t.target))) return
+    if (e.cancelable) e.preventDefault()
+    const current = geometry(e.touches)
+    pinch = { current, focus: zoomFocus(current), scale: zoom / current.distance }
+  }
+  function move(e) {
+    if (!pinch || e.touches.length !== 2) return
+    if (e.cancelable) e.preventDefault()
+    pinch.current = geometry(e.touches)
+    if (!frame) frame = requestAnimationFrame(draw)
+  }
+  function finish(e) {
+    if (!pinch) return
+    if (frame) {
+      cancelAnimationFrame(frame)
+      draw()
+    }
+    revealDay(pinch.focus.cell)
+    pinch = null
+    suppressTapUntil = performance.now() + 350
+    if (e.touches.length === 2) start(e)
+  }
+  sc.addEventListener('touchstart', start, { passive: false })
+  sc.addEventListener('touchmove', move, { passive: false })
+  sc.addEventListener('touchend', finish, { passive: false })
+  sc.addEventListener('touchcancel', finish)
+  sc.addEventListener(
+    'click',
+    (e) => {
+      if (e.detail && (pinch || performance.now() < suppressTapUntil)) {
+        e.preventDefault()
+        e.stopPropagation()
+      }
+    },
+    true,
+  )
+  // Desktop trackpads often expose pinching as Ctrl + wheel.
+  sc.addEventListener(
+    'wheel',
+    (e) => {
+      if (!e.ctrlKey || pinch) return
+      e.preventDefault()
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1)
+      setZoom(zoom * Math.exp(-delta / 300), zoomFocus({ x: e.clientX, y: e.clientY }))
+    },
+    { passive: false },
+  )
+}
+
+// Navigation, keyboard shortcuts, delegated actions and startup.
+function act(a) {
+  if (a === 'rename') renameDialog()
+  if (a === 'password' && !preview) passwordDialog()
+  if (a === 'theme') {
+    const light = !document.documentElement.classList.contains('light')
+    localStorage.timeAnchorTheme = light ? 'light' : 'dark'
+    theme(light)
+  }
+  if (a === 'fit') {
+    zoom = zoom === 25 ? 100 : 25
+    render(true)
+  }
+  const [cmd, arg] = a.split('-'),
+    id = Number(arg)
+  if (a === 'summary') summaryDialog()
+  if (cmd === 'period') {
+    if (view === 'Year') {
+      view = 'Month'
+      if (month(selected) !== id) selected = day(year(selected), id, 1)
+      if (zoom < 95) zoom = 100
+    } else view = 'Year'
+    inbox = false
+    render(true)
+  }
+  if (a === 'today') go(now())
+  if (a === 'prev' || a === 'next') {
+    const k = a === 'next' ? 1 : -1
+    {
+      const base = day(year(selected), month(selected) + k * (view === 'Year' ? 12 : 1), 1)
+      go(base + Math.min(dom(selected), dom(day(year(base), month(base) + 1, 0))) - 1)
+    }
+  }
+  if (a === 'jump') {
+    pop(
+      'Go to date',
+      `<form><input required type="date" min="1970-01-01" max="2100-12-31" value="${iso(selected)}"><button class="primary">Go</button></form>`,
+    )
+    $('dialog form').onsubmit = (e) => {
+      e.preventDefault()
+      modal.close()
+      go(parse($('dialog input').value))
+    }
+  }
+  if (['zoomout', 'zoomin', 'reset'].includes(a)) {
+    const next =
+      a === 'reset'
+        ? 100
+        : a === 'zoomout'
+          ? (Math.ceil(zoom / 25) - 1) * 25
+          : (Math.floor(zoom / 25) + 1) * 25
+    const focus = zoomFocus()
+    setZoom(next, focus)
+    revealDay(focus.cell)
+  }
+  if (a === 'layers')
+    pop(
+      'Calendar layers',
+      Object.keys(layers)
+        .map(
+          (k) =>
+            `<label class="option"><input type="checkbox" data-layer="${k}" ${layers[k] ? 'checked' : ''}>${k}${k === 'Lunar' ? ' · Vietnam (UTC+7)' : ''}</label>`,
+        )
+        .join('') +
+        '<p>Load counts open tasks and events. Holidays, notes and completed tasks are excluded.</p>',
+    )
+  if (a === 'search') search()
+  if (a === 'close') modal.close()
+  if (a === 'hide') showDetails(false)
+  if (a === 'details') showDetails(true)
+  if (a === 'refresh') resumeSync()
+  if (a === 'day' || a === 'inbox') {
+    inbox = a === 'inbox'
+    panel()
+  }
+  if (cmd === 'edit') edit(items.find((i) => i.id === id))
+  if (cmd === 'delete') deleteEntry(id)
+  if (cmd === 'event' && /^https:\/\/(calendar|www)\.google\.com\//.test(events[id].link))
+    window.open(events[id].link, '_blank', 'noopener')
+  if (a === 'logout' && (!drafts.size || confirm('Discard unsaved drafts and sign out?')))
+    api('logout')
+      .then(() => location.reload())
+      .catch((e) => alert(e.message))
+  if (a === 'google') googlePanel()
+}
+// Load authenticated data, then the editable public holiday file. Calendar still works if it fails.
+async function run() {
+  // A static canary must be inaccessible before displaying any credential fields or data.
+  if (!preview) {
+    const check = await fetch('_private/storage/probe.json', {
+      cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'manual',
+    })
+    if (![403, 404].includes(check.status)) {
+      throw Error(
+        'Private directory protection could not be verified. Check both .htaccess files before continuing.',
+      )
+    }
+  }
+  if (!preview && mode !== 'planner') return auth()
+  if (!preview) watchSession()
+  items = await api('list')
+  try {
+    if (preview) rules = previewHolidays
+    else {
+      const response = await fetch('holidays.json', { cache: 'no-store' })
+      if (!response.ok) throw Error()
+      rules = await response.json()
+    }
+    for (const g of holidayGroups) {
+      if (
+        !Array.isArray(rules[g]) ||
+        rules[g].some((r) => typeof r.name !== 'string' || (r.weekday && !Array.isArray(r.weekday)))
+      )
+        throw Error()
+    }
+  } catch {
+    rules = {}
+    holidayError = true
+  }
+  shell()
+  theme(localStorage.timeAnchorTheme === 'light')
+  render(true)
+  enableEntryDrag()
+  enableCalendarZoom()
+  $('.desk').classList.toggle('collapsed', localStorage.timeAnchorCollapsed === '1')
+  sizeGrid()
+  startSync()
+  // One delegated handler covers regenerated calendar cells and dialog controls.
+  document.addEventListener('click', (e) => {
+    const tag = e.target.closest('.monthTag')
+    if (tag) return act('period-' + month(Number(tag.closest('.cell').dataset.n)))
+    const b = e.target.closest('button')
+    if (b?.dataset.n) go(Number(b.dataset.n), true)
+    else if (b?.dataset.act) act(b.dataset.act)
+  })
+  document.addEventListener('change', (e) => {
+    const { layer, id } = e.target.dataset
+    if (layer) {
+      layers[layer] = e.target.checked
+      localStorage.timeAnchorLayers = JSON.stringify(layers)
+      render()
+    }
+    if (id) save({ ...items.find((i) => i.id == id), done: Number(e.target.checked) })
+  })
+  document.addEventListener('keydown', (e) => {
+    if (modal.open) return
+    if (e.key === 'Escape') act('hide')
+    if (e.target.tagName === 'TEXTAREA' && e.ctrlKey && e.key === 'Enter')
+      e.target.form.requestSubmit()
+    if (e.target === document.body && e.key === '/') {
+      e.preventDefault()
+      search()
+    }
+  })
+  let width = innerWidth
+  window.addEventListener('resize', () => {
+    if (width !== innerWidth || zoom === 25) {
+      width = innerWidth
+      render(true)
+    }
+  })
+}
+// A collapsed desktop pane returns on date selection. Mobile uses the bottom sheet.
+function showDetails(open) {
+  if (mobile()) $('aside').classList.toggle('shown', open)
+  else {
+    $('.desk').classList.toggle('collapsed', !open)
+    localStorage.timeAnchorCollapsed = open ? '0' : '1'
+    sizeGrid()
+  }
+}
+
+// Discard reads overtaken by a local write. Never retry writes automatically.
+let checking = false,
+  syncEpoch = 0,
+  failedWrite = false
+function syncStatus(label) {
+  const b = $('#live')
+  if (!b) return
+  if (label === 'Synced' && failedWrite) label = 'Save failed'
+  b.textContent = preview ? 'Local' : label
+  b.disabled = preview
+  b.title = preview
+    ? 'Offline preview'
+    : label + ' · ' + new Date().toLocaleTimeString() + ' · Check now'
+  b.classList.toggle('ok', label === 'Synced' && !preview)
+}
+async function checkChanges() {
+  if (preview || saving || checking || document.hidden || !$('#live')) return
+  const epoch = syncEpoch
+  checking = true
+  try {
+    const next = await api('changes')
+    if (epoch !== syncEpoch || !$('#live')) return
+    if (next.items) {
+      items = next.items
+      render(false, true)
+      revision = next.revision
+    }
+    syncStatus(navigator.onLine ? 'Synced' : 'Offline')
+  } catch {
+    if (epoch === syncEpoch) syncStatus(navigator.onLine ? 'Retrying' : 'Offline')
+  } finally {
+    checking = false
+  }
+}
+// One timer per visible planner. Input changes the cadence without delaying
+// an already scheduled active check. Polling never renews the login session.
+let syncTimer, lastInput
+function syncDelay(idleMs) {
+  if (idleMs >= 300000) return 60000
+  if (idleMs >= 60000) return 15000
+  return 5000
+}
+function scheduleSync() {
+  clearTimeout(syncTimer)
+  if (preview || document.hidden || !$('#live')) return
+  if (!navigator.onLine) return syncStatus('Offline')
+  syncTimer = setTimeout(
+    () => {
+      if (document.hidden || !navigator.onLine) return scheduleSync()
+      checkChanges()
+      scheduleSync()
+    },
+    syncDelay(Date.now() - lastInput),
+  )
+}
+function resumeSync() {
+  lastInput = Date.now()
+  if (!preview && !document.hidden && navigator.onLine) checkChanges()
+  scheduleSync()
+}
+function startSync() {
+  syncStatus('Synced')
+  if (preview) return
+  lastInput = Date.now()
+  scheduleSync()
+  function activity(event) {
+    if (!event.isTrusted || document.hidden) return
+    const now = Date.now()
+    if (now - lastInput >= 60000) resumeSync()
+    else lastInput = now
+  }
+  for (const name of ['pointerdown', 'keydown', 'wheel']) {
+    document.addEventListener(name, activity, { passive: true, capture: true })
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearTimeout(syncTimer)
+    else resumeSync()
+  })
+  window.addEventListener('focus', resumeSync)
+  window.addEventListener('online', resumeSync)
+  window.addEventListener('offline', () => {
+    clearTimeout(syncTimer)
+    syncStatus('Offline')
+  })
+}
+run().catch((e) => {
+  main.textContent = e.message
+})
+</script></body></html>
