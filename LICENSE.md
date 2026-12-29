@@ -1,4 +1,4 @@
-Time Anchor — Proprietary Preview License
+Time Anchor · Proprietary Preview License
 
 Copyright © 2026 Jrazm. All rights reserved.
 
