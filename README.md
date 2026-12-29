@@ -40,9 +40,9 @@ See your whole year at a glance, then zoom in to plan a single day. Time Anchor 
 
 ## How the preview handles your data
 
-- **Storage** — Entries and preferences stay in the current browser on this device. Clearing site data removes them. The preview has no account or cross-device sync.
-- **Google Calendar** — You save each copy manually. Later edits and deletions stay separate in the two calendars.
-- **Reports** — Recap uses each task’s scheduled date and current status. It doesn’t record when you checked the task off.
+- **Storage**  Entries and preferences stay in the current browser on this device. Clearing site data removes them. The preview has no account or cross-device sync.
+- **Google Calendar**  You save each copy manually. Later edits and deletions stay separate in the two calendars.
+- **Reports**  Recap uses each task’s scheduled date and current status. It doesn’t record when you checked the task off.
 
 To try the planner offline, download [index.html](./index.html) and open it in a browser. The local file and the live preview use separate browser storage.
 
